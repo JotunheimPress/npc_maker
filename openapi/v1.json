@@ -1,0 +1,4521 @@
+{
+  "components": {
+    "schemas": {
+      "Added": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Added",
+        "type": "object"
+      },
+      "AspectEdit": {
+        "properties": {
+          "value": {
+            "description": "The value, in the aspect's shape; null reopens it",
+            "title": "Value"
+          }
+        },
+        "title": "AspectEdit",
+        "type": "object"
+      },
+      "Brief": {
+        "properties": {
+          "brief": {
+            "description": "Who they are, in a line or a few",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Brief",
+            "type": "string"
+          },
+          "mode": {
+            "default": "fast",
+            "description": "fast: the AI fills what the brief doesn't say, marked as the AI's, and the NPC joins the project (the job's `npc`). detailed: the interview (`interview_id`) waits in Create with AI for the GM to answer the rest, and nothing joins until it is imported",
+            "enum": [
+              "fast",
+              "detailed"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "tags": {
+            "description": "Tags for the NPC: kept with its interview, shown in its first message, and put on the card when it is generated",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "brief"
+        ],
+        "title": "Brief",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "batch_index": {
+            "title": "Batch Index",
+            "type": "integer"
+          },
+          "checkpoint": {
+            "title": "Checkpoint",
+            "type": "string"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "string"
+          },
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "negative": {
+            "title": "Negative",
+            "type": "string"
+          },
+          "npc_id": {
+            "title": "Npc Id",
+            "type": "string"
+          },
+          "prompt": {
+            "title": "Prompt",
+            "type": "string"
+          },
+          "seed": {
+            "title": "Seed",
+            "type": "integer"
+          },
+          "template_id": {
+            "title": "Template Id",
+            "type": "string"
+          },
+          "template_revision": {
+            "title": "Template Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "npc_id",
+          "prompt",
+          "negative",
+          "seed",
+          "batch_index",
+          "checkpoint",
+          "family",
+          "template_id",
+          "template_revision",
+          "created_by",
+          "created_at"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
+      "CastJobs": {
+        "properties": {
+          "jobs": {
+            "description": "One per person; each ends with a generated interview to review and import in Create with AI",
+            "items": {
+              "$ref": "#/components/schemas/JobOut"
+            },
+            "title": "Jobs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "jobs"
+        ],
+        "title": "CastJobs",
+        "type": "object"
+      },
+      "CastPeopleOut": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "people": {
+            "description": "At most 30; empty if the document names no one",
+            "items": {
+              "$ref": "#/components/schemas/CastPerson"
+            },
+            "title": "People",
+            "type": "array"
+          },
+          "source_id": {
+            "description": "The document, kept an hour for you; send it to \u2026/cast-from-document",
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "name",
+          "people"
+        ],
+        "title": "CastPeopleOut",
+        "type": "object"
+      },
+      "CastPerson": {
+        "properties": {
+          "line": {
+            "default": "",
+            "description": "Who they are, in a line, as the document has it",
+            "title": "Line",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sure": {
+            "default": true,
+            "description": "False when the model is guessing that this is a person",
+            "title": "Sure",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CastPerson",
+        "type": "object"
+      },
+      "CastPick": {
+        "properties": {
+          "mode": {
+            "default": "fast",
+            "description": "fast: the AI fills what the document doesn't say, marked as the AI's; detailed: each interview waits for the GM's answers",
+            "enum": [
+              "fast",
+              "detailed"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "names": {
+            "description": "Who to make, 1\u201360 characters each",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Names",
+            "type": "array"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "names"
+        ],
+        "title": "CastPick",
+        "type": "object"
+      },
+      "DefaultTemplate": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "DefaultTemplate",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImportDone": {
+        "properties": {
+          "added": {
+            "items": {
+              "$ref": "#/components/schemas/Added"
+            },
+            "title": "Added",
+            "type": "array"
+          },
+          "renamed": {
+            "description": "Names already in the project, given \" (2)\" and on",
+            "items": {
+              "$ref": "#/components/schemas/Renamed"
+            },
+            "title": "Renamed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "added",
+          "renamed"
+        ],
+        "title": "ImportDone",
+        "type": "object"
+      },
+      "ImportPart": {
+        "properties": {
+          "received": {
+            "description": "Bytes so far: the next part's `offset`",
+            "title": "Received",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "title": "ImportPart",
+        "type": "object"
+      },
+      "ImportStarted": {
+        "properties": {
+          "import_id": {
+            "title": "Import Id",
+            "type": "string"
+          },
+          "part_max": {
+            "description": "The most bytes one part may have",
+            "title": "Part Max",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "import_id",
+          "part_max"
+        ],
+        "title": "ImportStarted",
+        "type": "object"
+      },
+      "Imported": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "Imported",
+        "type": "object"
+      },
+      "InterviewAnswerIn": {
+        "properties": {
+          "action": {
+            "default": "answer",
+            "description": "answer, decide (you decide), skip, deeper or generate",
+            "title": "Action",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "InterviewAnswerIn",
+        "type": "object"
+      },
+      "InterviewNew": {
+        "properties": {
+          "kind": {
+            "default": "character",
+            "description": "What to make; `character` is an NPC",
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "InterviewNew",
+        "type": "object"
+      },
+      "InterviewSource": {
+        "properties": {
+          "data_b64": {
+            "description": "The file's bytes, base64",
+            "title": "Data B64",
+            "type": "string"
+          },
+          "name": {
+            "description": "The file's name; its ending says how to read it (.txt .md .json .html .docx .pdf)",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "data_b64"
+        ],
+        "title": "InterviewSource",
+        "type": "object"
+      },
+      "JobOut": {
+        "properties": {
+          "ahead": {
+            "default": 0,
+            "description": "Unfinished jobs, anyone's, that run before this queued one",
+            "title": "Ahead",
+            "type": "integer"
+          },
+          "candidate_ids": {
+            "description": "A portrait job's candidates, when done",
+            "items": {
+              "type": "string"
+            },
+            "title": "Candidate Ids",
+            "type": "array"
+          },
+          "cast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CastPeopleOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A cast-people job's listing, when done"
+          },
+          "created_at": {
+            "default": "",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "default": "",
+            "title": "Error",
+            "type": "string"
+          },
+          "finished_at": {
+            "default": "",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "interview_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The interview it ran, in the project's Create with AI",
+            "title": "Interview Id"
+          },
+          "kind": {
+            "default": "",
+            "description": "npc-from-brief, portrait, cast-people or cast-person",
+            "title": "Kind",
+            "type": "string"
+          },
+          "note": {
+            "default": "",
+            "description": "Something the GM should know about how it was done, e.g. drawn with the SDXL preset because FLUX.2 isn't installed",
+            "title": "Note",
+            "type": "string"
+          },
+          "npc": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NpcOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When done, for a job that makes an NPC. A brief job doesn't: its `interview_id` waits for the GM's answers"
+          },
+          "progress": {
+            "default": "",
+            "description": "What it is doing now, in a few words",
+            "title": "Progress",
+            "type": "string"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A style job's result once done: {draft, marks, passages}, or {error, passages}",
+            "title": "Result"
+          },
+          "state": {
+            "description": "queued, running, done, failed, cancelled, or lost (npc_maker restarted; ask again)",
+            "title": "State",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "description": "What the job is, as the page's Tasks panel shows it",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "title": "JobOut",
+        "type": "object"
+      },
+      "NpcNew": {
+        "properties": {
+          "card": {
+            "additionalProperties": true,
+            "description": "The card; `name` at least",
+            "title": "Card",
+            "type": "object"
+          }
+        },
+        "required": [
+          "card"
+        ],
+        "title": "NpcNew",
+        "type": "object"
+      },
+      "NpcOut": {
+        "description": "An NPC: its card, whole (D-5). `card` is the stored card (V2 field names plus npc_maker's own,\n`extensions` as kept), without its secrets for a role that doesn't read them.",
+        "properties": {
+          "archived": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When it was archived, or null",
+            "title": "Archived"
+          },
+          "card": {
+            "additionalProperties": true,
+            "title": "Card",
+            "type": "object"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "has_portrait": {
+            "title": "Has Portrait",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "revision",
+          "name",
+          "tags",
+          "has_portrait",
+          "created_at",
+          "updated_at",
+          "card"
+        ],
+        "title": "NpcOut",
+        "type": "object"
+      },
+      "NpcSave": {
+        "properties": {
+          "card": {
+            "additionalProperties": true,
+            "title": "Card",
+            "type": "object"
+          },
+          "revision": {
+            "description": "The revision this edit was made from; a later one is a 409",
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "card",
+          "revision"
+        ],
+        "title": "NpcSave",
+        "type": "object"
+      },
+      "Persona": {
+        "properties": {
+          "line": {
+            "default": "",
+            "description": "One line about them",
+            "title": "Line",
+            "type": "string"
+          },
+          "name": {
+            "description": "Who is talking to the NPC",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Persona",
+        "type": "object"
+      },
+      "PortraitAsk": {
+        "properties": {
+          "count": {
+            "default": 2,
+            "description": "How many pictures to draw, 1\u20134",
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "maxLength": 4000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The GM's edit of the compiled prompt; kept on the candidates, never on the card",
+            "title": "Prompt"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Your id for this request: sending it again within the hour answers the same job instead of a second one",
+            "title": "Request Id"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 4294967296.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Random if left out",
+            "title": "Seed"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A template's id; the project's default if left out",
+            "title": "Template Id"
+          }
+        },
+        "title": "PortraitAsk",
+        "type": "object"
+      },
+      "PortraitProfiles": {
+        "properties": {
+          "built_in_id": {
+            "title": "Built In Id",
+            "type": "string"
+          },
+          "profiles": {
+            "additionalProperties": true,
+            "description": "Each model family's shipped settings, by family",
+            "title": "Profiles",
+            "type": "object"
+          },
+          "samplers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Samplers",
+            "type": "array"
+          },
+          "schedulers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Schedulers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "profiles",
+          "samplers",
+          "schedulers",
+          "built_in_id"
+        ],
+        "title": "PortraitProfiles",
+        "type": "object"
+      },
+      "PromptAsk": {
+        "properties": {
+          "card": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An unsaved edit's name, pronouns, creator_notes, appearance and personality, over the saved NPC's",
+            "title": "Card"
+          },
+          "look": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "An unsaved edit's look fields (age, hair, eyes, build, face, clothing, setting)",
+            "title": "Look"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A template's id; the project's default if left out",
+            "title": "Template Id"
+          }
+        },
+        "title": "PromptAsk",
+        "type": "object"
+      },
+      "PromptOut": {
+        "properties": {
+          "family": {
+            "title": "Family",
+            "type": "string"
+          },
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "negative": {
+            "description": "Empty for Z-Image and FLUX.2, which don't read one",
+            "title": "Negative",
+            "type": "string"
+          },
+          "positive": {
+            "title": "Positive",
+            "type": "string"
+          },
+          "template_id": {
+            "title": "Template Id",
+            "type": "string"
+          },
+          "template_revision": {
+            "title": "Template Revision",
+            "type": "integer"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "positive",
+          "negative",
+          "width",
+          "height",
+          "template_id",
+          "template_revision",
+          "family"
+        ],
+        "title": "PromptOut",
+        "type": "object"
+      },
+      "Renamed": {
+        "properties": {
+          "from": {
+            "title": "From",
+            "type": "string"
+          },
+          "to": {
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "title": "Renamed",
+        "type": "object"
+      },
+      "SampleAsk": {
+        "properties": {
+          "request_id": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "template": {
+            "additionalProperties": true,
+            "description": "An unsaved style (`portrait_template.v1.schema.json`)",
+            "title": "Template",
+            "type": "object"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "title": "SampleAsk",
+        "type": "object"
+      },
+      "StylesImported": {
+        "properties": {
+          "imported": {
+            "items": {
+              "$ref": "#/components/schemas/Imported"
+            },
+            "title": "Imported",
+            "type": "array"
+          },
+          "notes": {
+            "description": "What was changed on the way in, e.g. a fallback preset this install lacks",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "imported"
+        ],
+        "title": "StylesImported",
+        "type": "object"
+      },
+      "TemplateEdit": {
+        "properties": {
+          "revision": {
+            "description": "The revision this edit was made from; a later one is a 409",
+            "title": "Revision",
+            "type": "integer"
+          },
+          "template": {
+            "additionalProperties": true,
+            "title": "Template",
+            "type": "object"
+          }
+        },
+        "required": [
+          "revision",
+          "template"
+        ],
+        "title": "TemplateEdit",
+        "type": "object"
+      },
+      "TemplateOut": {
+        "properties": {
+          "built_in": {
+            "description": "A preset (kept from N3, where the one preset was the built-in)",
+            "title": "Built In",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "is_default": {
+            "title": "Is Default",
+            "type": "boolean"
+          },
+          "preset": {
+            "default": false,
+            "description": "From the app-wide preset library: a project may make it its default or copy it; only an admin changes it",
+            "title": "Preset",
+            "type": "boolean"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "template": {
+            "additionalProperties": true,
+            "description": "`openapi/portrait_template.v1.schema.json`",
+            "title": "Template",
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "is_default",
+          "built_in",
+          "template"
+        ],
+        "title": "TemplateOut",
+        "type": "object"
+      },
+      "Templates": {
+        "properties": {
+          "default": {
+            "description": "The id portraits use when none is named",
+            "title": "Default",
+            "type": "string"
+          },
+          "templates": {
+            "items": {
+              "$ref": "#/components/schemas/TemplateOut"
+            },
+            "title": "Templates",
+            "type": "array"
+          }
+        },
+        "required": [
+          "default",
+          "templates"
+        ],
+        "title": "Templates",
+        "type": "object"
+      },
+      "TestChat": {
+        "properties": {
+          "persona": {
+            "$ref": "#/components/schemas/Persona"
+          },
+          "turns": {
+            "description": "The conversation so far; the last is the persona's, to answer",
+            "items": {
+              "$ref": "#/components/schemas/Turn"
+            },
+            "title": "Turns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "persona",
+          "turns"
+        ],
+        "title": "TestChat",
+        "type": "object"
+      },
+      "Turn": {
+        "properties": {
+          "role": {
+            "description": "user (the persona) or npc",
+            "title": "Role",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "text"
+        ],
+        "title": "Turn",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "bearerFormat": "JWT",
+        "description": "A jp-auth access token for the project",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "`/api/v1`: the cast for other tools \u2014 Mythwarden, narrative_engine, scripts (N2_PLAN.md S-5, D-5, D-6).",
+    "title": "npc_maker",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "description": "Up. Says nothing about the database or jp-auth; no token needed.",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Health Api V1 Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/v1/portrait-presets": {
+      "get": {
+        "description": "The preset library, the shipped ones first (FLUX.2, then its SDXL version). Any signed-in caller.",
+        "operationId": "list_portrait_presets_api_v1_portrait_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TemplateOut"
+                  },
+                  "title": "Response List Portrait Presets Api V1 Portrait Presets Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Portrait Presets",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "post": {
+        "description": "A new preset every project sees (at most 20). Admins only.",
+        "operationId": "create_portrait_preset_api_v1_portrait_presets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "portrait_template.v1.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Portrait Preset",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/portrait-presets/{preset_id}": {
+      "delete": {
+        "description": "Delete a preset. Projects that had it as their default draw with the FLUX.2 preset again. Admins only.",
+        "operationId": "delete_portrait_preset_api_v1_portrait_presets__preset_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Portrait Preset",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "get": {
+        "operationId": "get_portrait_preset_api_v1_portrait_presets__preset_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Portrait Preset",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "put": {
+        "description": "Replace a preset at `revision` (else a 409 with the current one). Every project using it draws with the\nnew one from then on; portraits already made keep what they used. Admins only.",
+        "operationId": "put_portrait_preset_api_v1_portrait_presets__preset_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "preset_id",
+            "required": true,
+            "schema": {
+              "title": "Preset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Portrait Preset",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/portrait-profiles": {
+      "get": {
+        "description": "What a style editor offers (PORTRAIT_API_PLAN.md S-1): each model family's shipped settings, which\nchoosing the family fills in, the samplers and schedulers, and the built-in style's id. Any signed-in caller.",
+        "operationId": "portrait_profiles_api_v1_portrait_profiles_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortraitProfiles"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Portrait Profiles",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/cast-from-document": {
+      "post": {
+        "description": "Start one job per picked person: each reads the document for that person. By `mode`, **fast** (the\ndefault) lets the AI fill the rest, marked as the AI's, and ends with a generated interview; **detailed**\nends with an interview waiting for the GM's answers. Either way the GM reviews and imports it (nothing\njoins the cast until then). The jobs run one at a\ntime; poll each at `GET \u2026/jobs/{id}`.",
+        "operationId": "cast_from_document_api_v1_projects__project_id__cast_from_document_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CastPick"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CastJobs"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cast From Document",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/cast-from-document/people": {
+      "post": {
+        "description": "Read a document (.txt .md .json .html .docx .pdf) and list the people it describes, the same person\nonce, as a job: a file that can't be read is refused here; poll `GET \u2026/jobs/{id}`, whose `cast` holds the\npeople and the `source_id` when done. Nothing is made yet: pick who to make with\n`POST \u2026/cast-from-document`.",
+        "operationId": "cast_people_api_v1_projects__project_id__cast_from_document_people_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewSource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cast People",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/export": {
+      "get": {
+        "description": "The NPCs as a cast file: `manifest.json` and one V3 PNG card each, on its portrait. Without secrets\nunless asked, and only a role that reads secrets may ask.",
+        "operationId": "export_cast_api_v1_projects__project_id__export_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated NPC ids; every one not archived if left out",
+            "in": "query",
+            "name": "ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Comma-separated NPC ids; every one not archived if left out",
+              "title": "Ids"
+            }
+          },
+          {
+            "description": "Keep secrets and hidden lore (owner and editor)",
+            "in": "query",
+            "name": "secrets",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Keep secrets and hidden lore (owner and editor)",
+              "title": "Secrets",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {}
+            },
+            "description": "An npc_maker_cast v1 zip"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Cast",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/imports": {
+      "post": {
+        "description": "Start uploading a cast file: send it in parts with `PUT \u2026/imports/{id}?offset=`, then `\u2026/finish`.\nAn upload left a day is cleared.",
+        "operationId": "start_import_api_v1_projects__project_id__imports_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportStarted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Import",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/imports/{import_id}": {
+      "put": {
+        "description": "One part of the file, at most 8 MiB, in order.",
+        "operationId": "put_import_part_api_v1_projects__project_id__imports__import_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bytes sent so far; a part out of order is a 409 with the size received",
+            "in": "query",
+            "name": "offset",
+            "required": true,
+            "schema": {
+              "description": "Bytes sent so far; a part out of order is a 409 with the size received",
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPart"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Import Part",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/imports/{import_id}/finish": {
+      "post": {
+        "description": "Read the uploaded cast and add its NPCs as new ones; nothing in the project is changed. A file that\nisn't a cast, or any card or picture it refuses, adds nothing. The upload is gone after, either way.",
+        "operationId": "finish_import_api_v1_projects__project_id__imports__import_id__finish_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "import_id",
+            "required": true,
+            "schema": {
+              "title": "Import Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportDone"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Finish Import",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews": {
+      "get": {
+        "description": "The project's interviews, most recent first.",
+        "operationId": "list_interviews_api_v1_projects__project_id__interviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {},
+                  "title": "Response List Interviews Api V1 Projects  Project Id  Interviews Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Interviews",
+        "tags": [
+          "interviews"
+        ]
+      },
+      "post": {
+        "description": "A new interview and its opening line. Add sources next, if any, then ask for the first question.",
+        "operationId": "start_interview_api_v1_projects__project_id__interviews_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewNew"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Start Interview Api V1 Projects  Project Id  Interviews Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Interview",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}": {
+      "delete": {
+        "operationId": "delete_interview_api_v1_projects__project_id__interviews__interview_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Interview",
+        "tags": [
+          "interviews"
+        ]
+      },
+      "get": {
+        "operationId": "get_interview_api_v1_projects__project_id__interviews__interview_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Interview Api V1 Projects  Project Id  Interviews  Interview Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Interview",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/answer": {
+      "post": {
+        "operationId": "answer_interview_api_v1_projects__project_id__interviews__interview_id__answer_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Progress lines, then the interview, as server-sent events"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Interview",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/aspects/{key}": {
+      "put": {
+        "description": "A value set by hand: it becomes the caller's.",
+        "operationId": "edit_aspect_api_v1_projects__project_id__interviews__interview_id__aspects__key__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AspectEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Edit Aspect Api V1 Projects  Project Id  Interviews  Interview Id  Aspects  Key  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Aspect",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/generate": {
+      "post": {
+        "description": "Stop asking: what is still open is filled by the AI (marked), and the draft becomes a card to review.",
+        "operationId": "generate_interview_api_v1_projects__project_id__interviews__interview_id__generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Progress lines, then the interview, as server-sent events"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Generate Interview",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/import": {
+      "post": {
+        "description": "The generated card as a new NPC in this project; `imported.card_id` is its id. A client's manifest\ntags go on it.",
+        "operationId": "import_interview_api_v1_projects__project_id__interviews__interview_id__import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Import Interview Api V1 Projects  Project Id  Interviews  Interview Id  Import Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Interview",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/next": {
+      "post": {
+        "description": "The next question (the first, after any sources).",
+        "operationId": "next_question_api_v1_projects__project_id__interviews__interview_id__next_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Progress lines, then the interview, as server-sent events"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Next Question",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/sources": {
+      "post": {
+        "description": "A document: read, noted by aspect, and used to fill what it settles.",
+        "operationId": "add_interview_source_api_v1_projects__project_id__interviews__interview_id__sources_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InterviewSource"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Progress lines, then the interview, as server-sent events"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Interview Source",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/jobs/{job_id}": {
+      "get": {
+        "description": "A job's state, for the caller who started it, and what it made when it is done: candidates, a\nlisting, or an interview (`interview_id`) waiting for the GM. A job from before a restart is `lost`.",
+        "operationId": "get_job_api_v1_projects__project_id__jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Job",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/jobs/{job_id}/cancel": {
+      "post": {
+        "description": "Stop a job that hasn't finished: off the queue if it waits; a drawing is interrupted in ComfyUI. It\nends `cancelled` (poll it). A finished job is answered as it is.",
+        "operationId": "cancel_job_api_v1_projects__project_id__jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Job",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/manifests/{client}": {
+      "get": {
+        "description": "What `client` may do in this project. None kept: 404, and the role alone decides for it.",
+        "operationId": "get_manifest_api_v1_projects__project_id__manifests__client__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client",
+            "required": true,
+            "schema": {
+              "title": "Client",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Manifest Api V1 Projects  Project Id  Manifests  Client  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Manifest",
+        "tags": [
+          "manifests"
+        ]
+      },
+      "put": {
+        "description": "Set `client`'s manifest for this project (owner only): `openapi/manifest.v1.schema.json`.",
+        "operationId": "put_manifest_api_v1_projects__project_id__manifests__client__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "client",
+            "required": true,
+            "schema": {
+              "title": "Client",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "manifest.v1.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Put Manifest Api V1 Projects  Project Id  Manifests  Client  Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Manifest",
+        "tags": [
+          "manifests"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs": {
+      "get": {
+        "description": "The project's NPCs, by name. `tags`: all of them; `archived=true`: the archived ones instead.",
+        "operationId": "list_npcs_api_v1_projects__project_id__npcs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "default": "",
+              "title": "Search",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tags",
+            "required": false,
+            "schema": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "title": "Tags",
+              "type": "array"
+            }
+          },
+          {
+            "in": "query",
+            "name": "archived",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Archived",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NpcOut"
+                  },
+                  "title": "Response List Npcs Api V1 Projects  Project Id  Npcs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Npcs",
+        "tags": [
+          "npcs"
+        ]
+      },
+      "post": {
+        "operationId": "create_npc_api_v1_projects__project_id__npcs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NpcNew"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/from-brief": {
+      "post": {
+        "description": "Start an NPC from a brief. The brief fills what it says, and nothing is made up while reading it. Then,\nby `mode`: **fast** (the default) lets the AI fill the rest, marked as the AI's in its interview, and adds\nthe NPC to the project (the job's `npc`); **detailed** leaves the interview (`interview_id`, `npc` null)\nwaiting in Create with AI for the GM's answers, and nothing joins until it is imported\n(`POST \u2026/interviews/{id}/import`). The brief's tags and the client's manifest tags go on the NPC. Poll\n`GET \u2026/jobs/{id}`. One unfinished job per caller (a second is a 409); jobs run one at a time.",
+        "operationId": "npc_from_brief_api_v1_projects__project_id__npcs_from_brief_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Brief"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Npc From Brief",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/from-profile": {
+      "post": {
+        "description": "A narrative_engine profile: a V2 card `data` object (or the whole card), as a new NPC.",
+        "operationId": "npc_from_profile_api_v1_projects__project_id__npcs_from_profile_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Profile",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Npc From Profile",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/import": {
+      "post": {
+        "description": "A V2/V3 character card as the body: a PNG (`image/png`) or its JSON (`application/json`).",
+        "operationId": "import_npc_api_v1_projects__project_id__npcs_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}": {
+      "get": {
+        "operationId": "get_npc_api_v1_projects__project_id__npcs__npc_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Npc",
+        "tags": [
+          "npcs"
+        ]
+      },
+      "put": {
+        "description": "The whole card, over the stored one, if `revision` is still the stored one; else a 409 `conflict`\nwhose `revision` is the current one. The portrait is left as it is. An archived NPC is a 409.",
+        "operationId": "save_npc_api_v1_projects__project_id__npcs__npc_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NpcSave"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/archive": {
+      "post": {
+        "description": "Out of the lists and read-only, until restored. The API has no hard delete (D-8).",
+        "operationId": "archive_npc_api_v1_projects__project_id__npcs__npc_id__archive_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Archive Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/card": {
+      "get": {
+        "description": "A V2 or V3 PNG character card. `secrets=1` keeps the secrets and hidden lore in, for a role that\nreads them (owner, editor); anyone else asking for it gets a 403.",
+        "operationId": "export_npc_api_v1_projects__project_id__npcs__npc_id__card_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "required": false,
+            "schema": {
+              "default": 2,
+              "maximum": 3,
+              "minimum": 2,
+              "title": "Version",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "secrets",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 1,
+              "minimum": 0,
+              "title": "Secrets",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Export Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/duplicate": {
+      "post": {
+        "operationId": "duplicate_npc_api_v1_projects__project_id__npcs__npc_id__duplicate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Duplicate Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/portrait": {
+      "delete": {
+        "operationId": "delete_portrait_api_v1_projects__project_id__npcs__npc_id__portrait_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Portrait",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "get": {
+        "operationId": "get_portrait_api_v1_projects__project_id__npcs__npc_id__portrait_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Portrait",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "put": {
+        "description": "A PNG, JPEG or WebP as the body, up to 8 MiB; checked, cleaned of metadata, and kept.",
+        "operationId": "put_portrait_api_v1_projects__project_id__npcs__npc_id__portrait_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "image/jpeg": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/png": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            },
+            "image/webp": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Portrait",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/portrait-candidates": {
+      "get": {
+        "description": "This NPC's candidates, newest first, with what made each. Unapproved ones go after 30 days.",
+        "operationId": "list_portrait_candidates_api_v1_projects__project_id__npcs__npc_id__portrait_candidates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CandidateOut"
+                  },
+                  "title": "Response List Portrait Candidates Api V1 Projects  Project Id  Npcs  Npc Id  Portrait Candidates Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Portrait Candidates",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/portrait-jobs": {
+      "post": {
+        "description": "Draw 1\u20134 portrait candidates for this NPC with ComfyUI. Poll `GET \u2026/jobs/{id}`; when done, its\n`candidate_ids` are waiting for `\u2026/approve`. The NPC's portrait changes only when one is approved. Queued\nbehind whatever runs, as the page's (`ahead`); jobs, and the GPU, are taken one at a time. Too many\nunfinished (20) is a 409.",
+        "operationId": "start_portrait_job_api_v1_projects__project_id__npcs__npc_id__portrait_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PortraitAsk"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Portrait Job",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/portrait-prompt": {
+      "post": {
+        "description": "The prompt a portrait of this NPC would be drawn from: name, pronouns, tagline, the look fields,\nappearance and the first sentence of personality, in the template's style. Never the description, lore\nor secrets. The same NPC and template always give the same text.",
+        "operationId": "portrait_prompt_api_v1_projects__project_id__npcs__npc_id__portrait_prompt_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PromptAsk"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Portrait Prompt",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/portrait-sample": {
+      "post": {
+        "description": "Try it (STYLE_MAKER_PLAN.md S-3): one picture of this NPC drawn with an unsaved style, kept as its candidate\nmarked as drawn with a draft (`template_id` \"draft\"). Nothing is saved. Poll `GET \u2026/jobs/{id}`.",
+        "operationId": "start_portrait_sample_api_v1_projects__project_id__npcs__npc_id__portrait_sample_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SampleAsk"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Portrait Sample",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/restore": {
+      "post": {
+        "operationId": "restore_npc_api_v1_projects__project_id__npcs__npc_id__restore_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Restore Npc",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/npcs/{npc_id}/test-chat": {
+      "post": {
+        "description": "The NPC's next line, to see how they play. Keeps nothing: send the whole conversation each time.\nOwner, editor and tester; a tester's NPC has no secrets in its prompt.",
+        "operationId": "test_chat_api_v1_projects__project_id__npcs__npc_id__test_chat_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "npc_id",
+            "required": true,
+            "schema": {
+              "title": "Npc Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "{\"dropped\": n} (old turns left out to fit), {\"text\"} pieces, then {\"done\"} or {\"error\"}"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Test Chat",
+        "tags": [
+          "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-candidates/{candidate_id}": {
+      "delete": {
+        "description": "Throw a candidate away. An approved one stays the NPC's portrait.",
+        "operationId": "delete_portrait_candidate_api_v1_projects__project_id__portrait_candidates__candidate_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Portrait Candidate",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "get": {
+        "description": "The candidate's picture.",
+        "operationId": "get_portrait_candidate_api_v1_projects__project_id__portrait_candidates__candidate_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {},
+              "image/png": {},
+              "image/webp": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Portrait Candidate",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-candidates/{candidate_id}/approve": {
+      "post": {
+        "description": "Make this candidate its NPC's portrait, replacing the one it had. The NPC as it is after.",
+        "operationId": "approve_portrait_candidate_api_v1_projects__project_id__portrait_candidates__candidate_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "candidate_id",
+            "required": true,
+            "schema": {
+              "title": "Candidate Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NpcOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve Portrait Candidate",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-templates": {
+      "get": {
+        "description": "The project's portrait templates, the built-in first, and which is the default.",
+        "operationId": "list_portrait_templates_api_v1_projects__project_id__portrait_templates_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Templates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Portrait Templates",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "post": {
+        "description": "A new template (at most 20 a project). Copy a preset's `template` to start from it.",
+        "operationId": "create_portrait_template_api_v1_projects__project_id__portrait_templates_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "portrait_template.v1.schema.json"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Portrait Template",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-templates-default": {
+      "put": {
+        "description": "Which template the project's portraits use when none is named (the built-in's id to go back to it).",
+        "operationId": "set_default_portrait_template_api_v1_projects__project_id__portrait_templates_default_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefaultTemplate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Templates"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Default Portrait Template",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-templates/import": {
+      "post": {
+        "description": "Styles from an exported file, each made a new style of the project; nothing is overwritten. All or none:\na file with a bad style, or more than there's room for, imports nothing. At most 1 MiB.",
+        "operationId": "import_portrait_templates_api_v1_projects__project_id__portrait_templates_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "description": "A file the page's Export saved: one style, or {schema: npc_maker.portrait_styles, version: 1, styles: [...]}",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StylesImported"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Import Portrait Templates",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-templates/{template_id}": {
+      "delete": {
+        "description": "Delete a template. If it was the default, the project's chosen preset is the default again, else the\nFLUX.2 preset.",
+        "operationId": "delete_portrait_template_api_v1_projects__project_id__portrait_templates__template_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Portrait Template",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "get": {
+        "operationId": "get_portrait_template_api_v1_projects__project_id__portrait_templates__template_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Portrait Template",
+        "tags": [
+          "portraits"
+        ]
+      },
+      "put": {
+        "description": "Replace a template, if `revision` is still the stored one (else a 409 with the current one). Portraits\nalready made keep the revision they used.",
+        "operationId": "put_portrait_template_api_v1_projects__project_id__portrait_templates__template_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateEdit"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplateOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Portrait Template",
+        "tags": [
+          "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/style-jobs": {
+      "post": {
+        "description": "Write a portrait style with AI from a description and up to 3 documents (STYLE_MAKER_PLAN.md S-2). Poll\n`GET \u2026/jobs/{id}`; when done, its `result` is `{draft, marks, passages}`: an unsaved style to review and save,\nor `{error, passages}`. At most 12 MiB with the documents. Queued as the page's.",
+        "operationId": "start_style_job_api_v1_projects__project_id__style_jobs_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "description": {
+                    "description": "The look you want, in your words",
+                    "maxLength": 1000,
+                    "title": "Description",
+                    "type": "string"
+                  },
+                  "look_for": {
+                    "default": "",
+                    "description": "Words the documents use for it, e.g. Trumps",
+                    "maxLength": 200,
+                    "title": "Look For",
+                    "type": "string"
+                  },
+                  "name": {
+                    "default": "",
+                    "maxLength": 60,
+                    "title": "Name",
+                    "type": "string"
+                  },
+                  "passages": {
+                    "anyOf": [
+                      {
+                        "items": {
+                          "additionalProperties": true,
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "A retry: the `passages` the first job read, so they aren't read again",
+                    "title": "Passages"
+                  },
+                  "request_id": {
+                    "anyOf": [
+                      {
+                        "maxLength": 100,
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Request Id"
+                  },
+                  "sources": {
+                    "description": "Up to 3 documents to read",
+                    "items": {
+                      "properties": {
+                        "data_b64": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "A document's bytes: Word, PDF, text, Markdown, HTML or JSON",
+                          "title": "Data B64"
+                        },
+                        "name": {
+                          "default": "",
+                          "maxLength": 200,
+                          "title": "Name",
+                          "type": "string"
+                        },
+                        "text": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ],
+                          "description": "Pasted text, in place of a document",
+                          "title": "Text"
+                        }
+                      },
+                      "title": "StyleSource",
+                      "type": "object"
+                    },
+                    "title": "Sources",
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "description"
+                ],
+                "title": "StyleAsk",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Style Job",
+        "tags": [
+          "portraits"
+        ]
+      }
+    }
+  }
+}

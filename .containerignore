@@ -1,0 +1,36 @@
+# Don't bake data into the image — it's mounted as volumes
+data/
+
+# Dev artifacts
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.venv/
+
+# Editor / OS noise
+.git/
+.gitignore
+*.md
+.vscode/
+.idea/
+*.swp
+*~
+
+# Podman / compose files don't belong in the image
+Containerfile
+compose*.yaml
+run-podman.sh
+.env
+.env.example
+backends/
+llm-models/
+voices/
+eval/
+scripts/
+
+# The browser wapyt wheel is built by the Containerfile; a local dev copy must not shadow it.
+appcode/wapyt-*.whl
+tests/

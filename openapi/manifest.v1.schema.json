@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jotunheim:npc_maker:manifest:v1",
+  "title": "npc_maker client manifest, version 1",
+  "description": "What one client may do in one project, and the tags it puts on the NPCs it makes. It narrows the caller's role in the project; it never widens it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "allow"
+  ],
+  "properties": {
+    "schema": {
+      "const": "npc_maker.manifest"
+    },
+    "version": {
+      "const": 1
+    },
+    "world_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "tags": {
+      "type": "array",
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      }
+    },
+    "allow": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "read",
+          "write",
+          "create",
+          "import",
+          "export",
+          "test"
+        ]
+      }
+    }
+  }
+}

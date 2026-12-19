@@ -1,0 +1,35 @@
+<!-- The in-app guide, served at /pmedia/help.html and shown on the Guide screen. -->
+          <section>
+            <h2>npc_maker: a cast for every table</h2>
+            <p>npc_maker keeps the NPCs a game master needs: how they look and talk, what they want,
+              what only you know about them, and the people in their lives. Each one is a standard
+              character card (V2/V3), so it travels to SillyTavern, Chub and the narrative engine.</p>
+            <ul>
+              <li><strong>Cast</strong> is everyone you've made. Search from the top bar, or filter by tag.
+                Click someone to read their profile; <strong>Edit →</strong> opens them in the Studio.</li>
+              <li><strong>New NPC</strong> opens the Studio on a blank card. <strong>Import card</strong>
+                there takes a PNG or JSON card; any other character file (plain text, Markdown, JSON in
+                another shape) is rewritten by the model into a card for you to check before saving.</li>
+              <li><strong>Create with AI</strong> interviews you about an NPC, one question at a time,
+                with suggested answers. It can read your own notes (text, Markdown, Word, PDF). You
+                review the result before it is imported.</li>
+              <li><strong>Export</strong> on a profile downloads the card as a PNG (V2 for most tools, or V3).</li>
+            </ul>
+          </section>
+
+          <section>
+            <h2>Writing an NPC</h2>
+            <ul>
+              <li>Write <code>{{char}}</code> for the NPC and <code>{{user}}</code> for the player: tools that
+                play the card put the right names in.</li>
+              <li>Keep the description and personality under about 500 words together; put the rest in the
+                <strong>Lorebook</strong>, one short fact per entry that names its subject.</li>
+              <li>A lorebook entry's <strong>visibility</strong> says who may learn it in play.
+                <strong>Narrator only</strong> is a secret: the players never hear it unless the story
+                reveals it.</li>
+              <li><strong>People</strong> are the others in the NPC's life: name, who they are to them, and a
+                line about them. In play the narrator brings them in instead of strangers.</li>
+              <li><strong>Example dialogue</strong> is often the best way to show how someone talks: a few
+                short exchanges in <code>&lt;START&gt;</code> blocks.</li>
+            </ul>
+          </section>

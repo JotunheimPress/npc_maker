@@ -1,0 +1,11 @@
+{
+  "repo": "npc_maker",
+  "brand": "npc_maker",
+  "description": "A GM's tool for creating casts of NPCs",
+  "port": 7865,
+  "health": "http://127.0.0.1:7865/api/health",
+  "container": "npc_maker",
+  "start": "run-podman.sh",
+  "build": "run-podman.sh --build-only",
+  "icon": "mdi-account-group-outline"
+}

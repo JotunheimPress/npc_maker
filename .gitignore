@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtualenvs (deps live in the container image, not the source tree)
+venv/
+.venv/
+
+# Live app state — mounted volume of per-item JSON (characters, sessions,
+# relationships, etc.). Runtime data, not source; back up separately.
+# Private user libraries.
+data/
+
+# Baked ML model artifacts (downloaded at image build time, not versioned here)
+models/*.onnx
+models/*.bin
+models/rembg/
+
+# Misc
+*.wav
+.env
+*.log
+.aider*
+.idea
+.obsidian
+
+# Local model folder for compose (INSTALL.md); only the placeholder is tracked.
+llm-models/*
+!llm-models/.gitkeep
+# Voice folder from before voice moved to companion-assistant.
+voices/
+
+# pytincture page: the browser wapyt wheel (dev_wheel.sh locally, the Containerfile in the image)
+appcode/wapyt-*.whl
+
+# Eval results and raw model outputs stay on the machine that ran them
+eval/companion_memory/RESULTS.md
+eval/companion_memory/baseline/
+eval/repetition/RESULTS.md
+eval/campaign/results/
+eval/campaign_memory/results/
+eval/campaign_memory/local/

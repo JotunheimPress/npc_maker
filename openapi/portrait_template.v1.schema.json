@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jotunheim:npc_maker:portrait_template:v1",
+  "title": "npc_maker portrait template, version 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "version",
+    "name",
+    "model"
+  ],
+  "properties": {
+    "schema": {
+      "const": "npc_maker.portrait_template"
+    },
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+    },
+    "fallback": {
+      "type": "string",
+      "pattern": "^(builtin|preset)\\.[A-Za-z0-9_.-]{1,80}$",
+      "description": "A preset to draw with when this template's model files aren't installed in ComfyUI (one step, never a chain)"
+    },
+    "border": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "A frame the image model draws around the portrait; with name, the character's name lettered on a plate at its foot. No description: none",
+      "properties": {
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "name": {
+          "type": "boolean"
+        },
+        "lettering": {
+          "enum": [
+            "roman",
+            "oldbook",
+            "blackletter",
+            "script",
+            "plain"
+          ]
+        }
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "medium": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "default_setting": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "default_clothing": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "aesthetic": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "lighting": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "detail": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "palette": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "lens": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "aperture": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "composition": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "pose": {
+              "type": "string",
+              "maxLength": 80
+            }
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family",
+        "checkpoint",
+        "width",
+        "height",
+        "steps",
+        "sampler",
+        "scheduler",
+        "cfg"
+      ],
+      "properties": {
+        "family": {
+          "enum": [
+            "sdxl",
+            "zimage",
+            "flux2"
+          ]
+        },
+        "checkpoint": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._()+-]{0,199}$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 512,
+          "maximum": 1536,
+          "multipleOf": 64
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 512,
+          "maximum": 1536,
+          "multipleOf": 64
+        },
+        "steps": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "sampler": {
+          "enum": [
+            "euler",
+            "euler_ancestral",
+            "dpmpp_2m",
+            "dpmpp_2m_sde",
+            "dpmpp_sde",
+            "res_multistep"
+          ]
+        },
+        "scheduler": {
+          "enum": [
+            "normal",
+            "karras",
+            "simple",
+            "sgm_uniform",
+            "exponential",
+            "beta"
+          ]
+        },
+        "cfg": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 20.0
+        },
+        "negative": {
+          "type": "string",
+          "maxLength": 1500
+        }
+      }
+    }
+  }
+}
