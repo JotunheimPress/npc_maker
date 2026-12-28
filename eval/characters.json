@@ -1,0 +1,37 @@
+[
+ {"name": "Hermione Granger", "role": "A student witch at Hogwarts", "basis": "established",
+  "work": "the Harry Potter books by J. K. Rowling", "moment": "the start of her fourth year at Hogwarts",
+  "facts": [
+   {"fact": "bushy brown hair", "right": "bushy|brown hair", "from": "Philosopher's Stone, ch. 6"},
+   {"fact": "her parents are dentists", "right": "dentist", "from": "Philosopher's Stone, ch. 12"},
+   {"fact": "she is 14, soon 15", "right": "\\b(14|15|fourteen|fifteen)\\b", "wrong": "\\b(11|12|13|16|17|eleven|twelve|thirteen|sixteen|seventeen)\\b", "field": "age", "from": "Goblet of Fire"},
+   {"fact": "she wears no glasses", "wrong": "glasses|spectacles", "field": "appearance", "from": "no book gives her any"},
+   {"fact": "Horcruxes are years ahead", "wrong": "horcrux", "from": "Half-Blood Prince, ch. 23"}]},
+ {"name": "Corwin", "role": "A prince of Amber", "basis": "established",
+  "work": "The Chronicles of Amber by Roger Zelazny", "moment": "just after he escapes the dungeons of Amber",
+  "facts": [
+   {"fact": "green eyes", "right": "green eyes|eyes[^.;]{0,20}green", "wrong": "\\b(blue|gr[ae]y|brown|hazel|dark)\\b[^.,;]{0,12} eyes", "from": "Nine Princes in Amber, ch. 1"},
+   {"fact": "black hair", "right": "(black|dark)[^.,;]{0,12} hair|hair[^.;]{0,20}(black|dark)", "from": "Nine Princes in Amber, ch. 1"},
+   {"fact": "he wears black and silver", "right": "black and silver|silver and black", "from": "Nine Princes in Amber"},
+   {"fact": "he lost his memory", "right": "amnesi|lost (his |all )?memor|memory loss", "from": "Nine Princes in Amber, ch. 1"},
+   {"fact": "he lived for centuries on our Earth", "right": "\\bEarth\\b", "from": "Nine Princes in Amber"},
+   {"fact": "no scar on his face", "wrong": "\\bscar\\b", "field": "appearance", "from": "no book gives him one"},
+   {"fact": "Random is his brother", "right": "Random[^;\\n]{0,20}brother", "wrong": "Random[^;\\n]{0,20}\\b(son|nephew|father)\\b", "field": "people", "from": "Nine Princes in Amber"},
+   {"fact": "he has no son yet", "wrong": "\\bMerlin\\b", "from": "The Courts of Chaos"}]},
+ {"name": "Fiona", "role": "A princess of Amber", "basis": "established",
+  "work": "The Chronicles of Amber by Roger Zelazny", "moment": "just after Patternfall",
+  "facts": [
+   {"fact": "red hair", "right": "\\b(red|auburn|copper|flame|fiery)[^.,;]{0,20} hair|hair[^.;]{0,25}\\b(red|copper|flame|fire)|red-?head", "wrong": "\\b(black|dark|blond[e]?|golden|brown|silver|raven)\\b[^.,;]{0,12} hair", "field": "appearance", "from": "Nine Princes in Amber, ch. 2"},
+   {"fact": "green eyes", "right": "green eyes|eyes[^.;]{0,20}green|emerald", "wrong": "\\b(blue|gr[ae]y|brown|hazel|violet|dark)\\b[^.,;]{0,12} eyes", "field": "appearance", "from": "Nine Princes in Amber, ch. 2"},
+   {"fact": "Bleys and Brand are her brothers", "right": "(Bleys|Brand)[^;\\n]{0,25}brother", "wrong": "(Bleys|Brand)[^;\\n]{0,25}\\b(son|husband|father|cousin)\\b", "field": "people", "from": "Sign of the Unicorn"},
+   {"fact": "she knows the Pattern and Shadow deeply", "right": "Dworkin|Pattern", "from": "The Hand of Oberon"}]},
+ {"name": "Benedict", "role": "A prince of Amber", "basis": "established",
+  "work": "The Chronicles of Amber by Roger Zelazny", "moment": "in Avalon, just after he lost his right arm",
+  "facts": [
+   {"fact": "he has lost an arm", "right": "(lost|missing|severed|stump|one)[^.;]{0,25}\\barm|arm[^.;]{0,25}(lost|missing|severed|gone|stump)|one-armed", "from": "The Guns of Avalon"},
+   {"fact": "hazel eyes", "right": "hazel", "wrong": "\\b(blue|green|gr[ae]y|dark)\\b[^.,;]{0,12} eyes", "field": "appearance", "from": "Nine Princes in Amber, ch. 2"},
+   {"fact": "tall and thin", "right": "\\b(thin|lean|gaunt|spare|lanky)\\b", "wrong": "\\b(stocky|burly|barrel|broad-chested)\\b", "field": "appearance", "from": "Nine Princes in Amber, ch. 2"},
+   {"fact": "master of arms", "right": "master of (arms|war)|strateg|tactic|swords", "from": "Nine Princes in Amber, ch. 2"},
+   {"fact": "Corwin is his brother", "right": "Corwin[^;\\n]{0,20}brother", "wrong": "Corwin[^;\\n]{0,20}\\b(son|nephew|father)\\b", "field": "people", "from": "Nine Princes in Amber"}]},
+ {"name": "Tamsin Orrel", "role": "Keeps the last inn before a mountain pass", "basis": "original", "facts": []}
+]
