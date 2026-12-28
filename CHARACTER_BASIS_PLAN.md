@@ -69,6 +69,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Check: `.venv/bin/python -m pytest -q tests/test_creator.py` passes, with cases for a long paragraph, one long
   sentence, one long word, and a value exactly at the limit.
 - Needs: nothing
+- Ticket: #1
 
 ### [ ] S-2: an interview knows what its character is based on
 - Files: `models/schema.py`, `services/creator.py`, `main.py`, `pantheon_web/api_v1.py`, `openapi/v1.json`,
@@ -83,6 +84,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   makes an `original` interview; a stored interview from before opens; a tester and a viewer can't change the basis; the
   OpenAPI drift test passes.
 - Needs: nothing
+- Ticket: #2
 
 ### [ ] S-3: the AI is told, and what it fills from memory is labelled
 - Files: `services/creator.py`, `services/creator_kinds.py`, `main.py` (`_interview_view`), `tests/test_creator.py`
@@ -99,6 +101,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   prompt and `answer_prompt` never hold the text; `unchecked` is true for `ai` fields only, and only when not original;
   a required field the model leaves out gets its second try and is then left open, as today.
 - Needs: S-2, and `feature/character-designer-prompt` merged
+- Ticket: #3
 
 ### [ ] S-4: the page asks what they are based on, and shows the label
 - Files: `appcode/ui/creator.py`, `appcode/bff/creator.py`, its styles, `tests/test_bff_signatures.py`,
@@ -112,6 +115,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Check: the suite as in S-2, then in a browser on a throwaway data folder and a fake model, at desktop and phone width:
   each choice saves and survives a reload, and the label shows in the draft panel and the review.
 - Needs: S-2, S-3
+- Ticket: #4
 
 ### [ ] S-5: a prompt change can be compared before it is merged
 - Files: `eval/characters.py`, `eval/characters.json`, `eval/README.md`, `tests/test_eval_characters.py` (all new),
@@ -127,6 +131,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   run of all of them on the owner's machine, read through by hand. A full comparison with two runs a side takes about half
   an hour of the model's time (about 95 s a character, measured 2026-12-28): **ask before running it**.
 - Needs: S-3 for the bases
+- Ticket: #5
 
 ### [ ] S-6: Whimsy's Create with AI offers the same choice
 - Files, in JotunheimPress/whimsy (paths there), on its own branch once `feature/world-eras` has merged: `services/npc_client.py`,
@@ -136,6 +141,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   view has `basis`, so Whimsy still works with an older npc_maker.
 - Check: Whimsy's suite: the choices show for an `npc-` interview, and not for Whimsy's own or an older npc_maker's.
 - Needs: S-2, S-3, S-4
+- Ticket: #6
 
 ## Likely failures
 
