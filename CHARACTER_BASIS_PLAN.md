@@ -52,8 +52,8 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - **D-11: The comparison is run by hand, never by the test suite.** It needs the model for minutes at a time. (Claude)
 - **D-12: What is different about an altered character has its own field, and it is optional.** The interview asks for
   name, role and looks first, so a changed parentage could otherwise come too late to shape them. (user)
-- **D-13: Danar Carstairs, the owner's own character, stays out of this repository,** which is public. The comparison
-  reads him from a file outside it. (Claude; the owner may allow it later)
+- **D-13: The owner's own characters stay out of this repository,** which is public. The comparison
+  reads them from a file outside it. (Claude; the owner may allow it later)
 
 ## Open questions
 
@@ -130,7 +130,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Interfaces: `python eval/characters.py --repo <checkout> --out <file> --runs N [--extra <file>]`, then
   `--compare <a> <b>` writes one Markdown page with the two side by side.
 - Values: Hermione Granger at the start of her fourth year, Corwin, Fiona just after Patternfall, Benedict, and an
-  original innkeeper; Danar before he learns his ancestry through `--extra` (D-13). Each has a basis, and the established
+  original innkeeper; any of the owner's own through `--extra` (D-13). Each has a basis, and the established
   ones a short list of facts, each naming the book it is from. A fact is a pattern that must, or must not, appear. The
   same seeds for both sides. It counts facts right and wrong, unreadable answers, fields left open, values cut short,
   tokens and seconds. It says how many runs it had and never declares a winner.
