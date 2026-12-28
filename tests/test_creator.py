@@ -454,3 +454,42 @@ def test_the_user_s_own_unknown_stays_and_lists_lose_only_empty_items():
     assert creator.set_value(iv, kind.named("goals"), ["Join the navy", "Not specified in the text"], "source")
     assert iv.aspects["goals"].value == ["Join the navy"]
     assert not creator.set_value(iv, kind.named("tags"), ["unknown", "N/A"], "ai")
+
+
+def test_the_designer_speaks_only_where_the_ai_has_ideas():
+    """Asking and deciding get the kind's system message; recording an answer and reading a document don't."""
+    import asyncio
+
+    from services import creator_kinds
+
+    calls = []
+
+    class Model:
+        async def generate_answer(self, prompt, params):
+            calls.append((prompt, params.get("system", "")))
+            return "{}"
+
+    async def run():
+        kind = creator_kinds.CHARACTER
+        iv = creator.start("character", "x")
+        await creator.advance(Model(), iv, kind)
+        await creator.decide(Model(), iv, kind, [kind.aspect("personality")])
+        await creator.answer(Model(), iv, "Mara", "answer")
+        for prompt, system in calls:
+            own = "Now ask about ONE thing" in prompt or "left these to you" in prompt
+            assert system == (creator_kinds.DESIGNER if own else ""), prompt[:80]
+        assert any("Record what their answer settles" in p for p, _ in calls)
+        calls.clear()
+        await creator._ask_json(Model(), creator.digest_prompt(kind, "a.txt", "text", ""), 10)
+        assert calls[0][1] == ""
+
+    asyncio.run(run())
+
+
+def test_what_to_aim_for_is_never_in_a_reading_prompt():
+    from services import creator_kinds
+
+    kind = creator_kinds.CHARACTER
+    iv, a = creator.start("character", "x"), kind.aspect("personality")
+    assert a.aim and a.aim in creator.question_prompt(iv, kind, a) and a.aim in creator.decide_prompt(iv, kind, [a])
+    assert not any(x.aim and x.aim in creator.digest_prompt(kind, "a.txt", "text", "") for x in kind.aspects)

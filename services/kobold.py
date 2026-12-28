@@ -160,6 +160,7 @@ class KoboldClient:
         (/v1/chat/completions, not a hand-written one). Params use the raw-generate names:
         `max_length` (sent as max_tokens) and `stop_sequence` (sent as stop); the rest pass
         through as KoboldCPP sampler fields, `genkey` included, so `abort` still works.
+        `system`, if given, goes ahead of the prompt as the system message.
 
         This used to be a hand-written ChatML turn with a prefilled empty <think>, made for
         a Qwen model. Cydonia (Mistral template) read that as more story and carried on the
@@ -177,7 +178,9 @@ class KoboldClient:
         sampler = dict(params)
         cap = sampler.pop("max_length", None)
         stop = sampler.pop("stop_sequence", None)
-        payload = {"messages": [{"role": "user", "content": prompt}], "stream": False, **sampler}
+        system = sampler.pop("system", "")
+        messages = [{"role": "system", "content": system}] if system else []
+        payload = {"messages": [*messages, {"role": "user", "content": prompt}], "stream": False, **sampler}
         if cap:
             payload["max_tokens"] = cap
         if stop:
