@@ -29,13 +29,70 @@
         "title": "AspectEdit",
         "type": "object"
       },
+      "BasisIn": {
+        "description": "What a character is based on (CHARACTER_BASIS_PLAN.md S-2), as a request gives it.",
+        "properties": {
+          "basis": {
+            "default": "original",
+            "description": "original: the GM's own idea. established: a character from a book, film or game. altered: an alternate version of one",
+            "enum": [
+              "original",
+              "established",
+              "altered"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "changes": {
+            "default": "",
+            "description": "Optional: what is different about an altered one",
+            "maxLength": 1000,
+            "title": "Changes",
+            "type": "string"
+          },
+          "moment": {
+            "default": "",
+            "description": "Optional: the point in the story, e.g. just after Patternfall. Not used for original",
+            "maxLength": 200,
+            "title": "Moment",
+            "type": "string"
+          },
+          "work": {
+            "default": "",
+            "description": "The work they come from; needed unless original",
+            "maxLength": 200,
+            "title": "Work",
+            "type": "string"
+          }
+        },
+        "title": "BasisIn",
+        "type": "object"
+      },
       "Brief": {
         "properties": {
+          "basis": {
+            "default": "original",
+            "description": "original: the GM's own idea. established: a character from a book, film or game. altered: an alternate version of one",
+            "enum": [
+              "original",
+              "established",
+              "altered"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
           "brief": {
             "description": "Who they are, in a line or a few",
             "maxLength": 2000,
             "minLength": 1,
             "title": "Brief",
+            "type": "string"
+          },
+          "changes": {
+            "default": "",
+            "description": "Optional: what is different about an altered one",
+            "maxLength": 1000,
+            "title": "Changes",
             "type": "string"
           },
           "mode": {
@@ -48,6 +105,13 @@
             "title": "Mode",
             "type": "string"
           },
+          "moment": {
+            "default": "",
+            "description": "Optional: the point in the story, e.g. just after Patternfall. Not used for original",
+            "maxLength": 200,
+            "title": "Moment",
+            "type": "string"
+          },
           "tags": {
             "description": "Tags for the NPC: kept with its interview, shown in its first message, and put on the card when it is generated",
             "items": {
@@ -56,6 +120,13 @@
             "maxItems": 32,
             "title": "Tags",
             "type": "array"
+          },
+          "work": {
+            "default": "",
+            "description": "The work they come from; needed unless original",
+            "maxLength": 200,
+            "title": "Work",
+            "type": "string"
           }
         },
         "required": [
@@ -368,15 +439,47 @@
       },
       "InterviewNew": {
         "properties": {
+          "basis": {
+            "default": "original",
+            "description": "original: the GM's own idea. established: a character from a book, film or game. altered: an alternate version of one",
+            "enum": [
+              "original",
+              "established",
+              "altered"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "changes": {
+            "default": "",
+            "description": "Optional: what is different about an altered one",
+            "maxLength": 1000,
+            "title": "Changes",
+            "type": "string"
+          },
           "kind": {
             "default": "character",
             "description": "What to make; `character` is an NPC",
             "title": "Kind",
             "type": "string"
           },
+          "moment": {
+            "default": "",
+            "description": "Optional: the point in the story, e.g. just after Patternfall. Not used for original",
+            "maxLength": 200,
+            "title": "Moment",
+            "type": "string"
+          },
           "title": {
             "default": "",
             "title": "Title",
+            "type": "string"
+          },
+          "work": {
+            "default": "",
+            "description": "The work they come from; needed unless original",
+            "maxLength": 200,
+            "title": "Work",
             "type": "string"
           }
         },
@@ -2080,6 +2183,75 @@
           }
         ],
         "summary": "Edit Aspect",
+        "tags": [
+          "interviews"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/interviews/{interview_id}/basis": {
+      "put": {
+        "description": "What the character is based on. It can change until the character is generated (then a 409); what is\nalready settled stays.",
+        "operationId": "set_interview_basis_api_v1_projects__project_id__interviews__interview_id__basis_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "interview_id",
+            "required": true,
+            "schema": {
+              "title": "Interview Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BasisIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Set Interview Basis Api V1 Projects  Project Id  Interviews  Interview Id  Basis Put",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Interview Basis",
         "tags": [
           "interviews"
         ]

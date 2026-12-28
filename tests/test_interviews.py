@@ -120,3 +120,40 @@ def test_import_puts_the_npc_in_the_interviews_project_with_the_clients_tags(api
     assert npc["name"] == "Pell Dunmore" and "ferry" in npc["tags"]
     assert main._store().npcs(elsewhere["id"]) == []
     _problem(api.post(f"/api/v1/projects/{pid}/interviews/{iid}/import", headers=_h(t)), 400, "invalid-request")
+
+
+# ---- what a character is based on (CHARACTER_BASIS_PLAN.md S-2) ----------------------------------------
+FIONA = {"basis": "established", "work": "The Chronicles of Amber", "moment": "just after Patternfall"}
+
+
+def test_an_interview_is_original_unless_it_says_otherwise(api, town):
+    from models.schema import Interview
+    pid, t = town["pid"], town["tokens"]["editor"]
+    url = f"/api/v1/projects/{pid}/interviews"
+    plain = api.post(url, headers=_h(t), json={"title": "Pell"}).json()
+    assert (plain["basis"], plain["work"], plain["moment"], plain["changes"]) == ("original", "", "", "")
+    made = api.post(url, headers=_h(t), json={"title": "Fiona", **FIONA}).json()
+    again = api.get(f"{url}/{made['id']}", headers=_h(t)).json()
+    assert {k: again[k] for k in FIONA} == FIONA
+    _problem(api.post(url, headers=_h(t), json={"basis": "established"}), 400, "invalid-request")
+    _problem(api.post(url, headers=_h(t), json={"basis": "canon", "work": "x"}), 400, "invalid-request")
+    _problem(api.post(url, headers=_h(t), json={**FIONA, "work": "x" * 201}), 400, "invalid-request")
+    assert Interview.model_validate({"kind": "character"}).basis == "original"          # stored before this
+    assert Interview.model_validate({"kind": "character", "basis": "?"}).basis == "original"
+
+
+def test_the_basis_changes_until_the_character_is_generated(api, town, model):
+    pid, t = town["pid"], town["tokens"]["editor"]
+    url = f"/api/v1/projects/{pid}/interviews"
+    iid = api.post(url, headers=_h(t), json={}).json()["id"]
+    for key, value in ANSWERED.items():
+        assert api.put(f"{url}/{iid}/aspects/{key}", headers=_h(t), json={"value": value}).status_code == 200
+    altered = {"basis": "altered", "work": "The Chronicles of Amber", "changes": "Her brother never fell."}
+    out = api.put(f"{url}/{iid}/basis", headers=_h(t), json=altered).json()
+    assert {k: out[k] for k in altered} == altered
+    assert out["aspects"]["name"] == {"status": "yours", "value": ANSWERED["name"], "note": ""}   # settled stays
+    _problem(api.put(f"{url}/{iid}/basis", headers=_h(t), json={"basis": "altered"}), 400, "invalid-request")
+    for who in ("tester", "viewer"):
+        _problem(api.put(f"{url}/{iid}/basis", headers=_h(town["tokens"][who]), json=altered), 403, "forbidden")
+    _done(api.post(f"{url}/{iid}/generate", headers=_h(t)))
+    _problem(api.put(f"{url}/{iid}/basis", headers=_h(t), json=FIONA), 409, "conflict")

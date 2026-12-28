@@ -201,6 +201,15 @@ def start(kind_name: str, title: str = "") -> Interview:
     return iv
 
 
+def set_basis(iv: Interview, req) -> Interview:
+    """What the character is based on, from a `BasisIn`. Fields already settled stay as they are (D-7)."""
+    work, moment, changes = (" ".join((x or "").split()) for x in (req.work, req.moment, req.changes))
+    if req.basis != "original" and not work:
+        raise CreatorError("say which work they come from")
+    iv.basis, iv.work, iv.moment, iv.changes = req.basis, work, moment, changes
+    return iv
+
+
 def shorten(text: str, limit: int) -> str:
     """At most `limit` characters, ending at a sentence if one ends in the second half, else at a word."""
     if len(text) <= limit:

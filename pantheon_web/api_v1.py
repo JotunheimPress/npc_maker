@@ -32,6 +32,8 @@ from pydantic import BaseModel, Field
 from bifrost.auth import fastapi as bf
 from bifrost.auth.tokens import Claims
 
+from models.schema import BasisIn
+
 log = logging.getLogger("pantheon.api_v1")
 
 router = APIRouter(prefix="/api/v1")
@@ -477,7 +479,7 @@ def _where(me: Who):
     return main.Where(me.project_id, me.claims.sub)
 
 
-class InterviewNew(BaseModel):
+class InterviewNew(BasisIn):
     kind: str = Field("character", description="What to make; `character` is an NPC")
     title: str = ""
 
@@ -500,7 +502,7 @@ for _m, _path in (("GET", "/interviews"), ("POST", "/interviews"), ("GET", "/int
                   ("DELETE", "/interviews/{interview_id}"), ("POST", "/interviews/{interview_id}/sources"),
                   ("POST", "/interviews/{interview_id}/next"), ("POST", "/interviews/{interview_id}/answer"),
                   ("PUT", "/interviews/{interview_id}/aspects/{key}"), ("POST", "/interviews/{interview_id}/generate"),
-                  ("POST", "/interviews/{interview_id}/import")):
+                  ("PUT", "/interviews/{interview_id}/basis"), ("POST", "/interviews/{interview_id}/import")):
     _rule(_m, _path, "write", "create")
 IV = "/projects/{project_id}/interviews"
 
@@ -519,7 +521,7 @@ async def start_interview(body: InterviewNew, me: Who = Depends(who)) -> dict:
     import main
     from models.schema import InterviewStart
     async with _steps():
-        return await main.iv_start(_where(me), InterviewStart(kind=body.kind, title=body.title))
+        return await main.iv_start(_where(me), InterviewStart(**body.model_dump()))
 
 
 @router.get(IV + "/{interview_id}", tags=["interviews"])
@@ -537,6 +539,15 @@ async def delete_interview(interview_id: str, me: Who = Depends(who)):
     if not gone["ok"]:
         raise Problem("not-found", "no such interview")
     return Response(status_code=204)
+
+
+@router.put(IV + "/{interview_id}/basis", tags=["interviews"])
+async def set_interview_basis(interview_id: str, body: BasisIn, me: Who = Depends(who)) -> dict:
+    """What the character is based on. It can change until the character is generated (then a 409); what is
+    already settled stays."""
+    import main
+    async with _steps():
+        return await main.iv_basis(_where(me), interview_id, body)
 
 
 @router.post(IV + "/{interview_id}/sources", tags=["interviews"], responses=_SSE)
@@ -601,7 +612,7 @@ async def import_interview(interview_id: str, me: Who = Depends(who)) -> dict:
 
 
 # ---- an NPC from a one-line brief, as a job (S-8, D-12) ---------------------------------------------
-class Brief(BaseModel):
+class Brief(BasisIn):
     brief: str = Field(..., min_length=1, max_length=2000, description="Who they are, in a line or a few")
     tags: List[str] = Field(default_factory=list, max_length=32,
                             description="Tags for the NPC: kept with its interview, shown in its first message, "
@@ -650,6 +661,8 @@ async def npc_from_brief(body: Brief, me: Who = Depends(who)):
     tags = [t.strip() for t in body.tags if isinstance(t, str) and t.strip()][:32]
     if any(len(t) > 64 for t in tags):
         raise Problem("invalid-request", "tags: each up to 64 characters")
+    if body.basis != "original" and not body.work.strip():
+        raise Problem("invalid-request", "say which work they come from")
     w = main.Where(me.project_id, me.claims.sub)
 
     async def run(job):
@@ -658,7 +671,7 @@ async def npc_from_brief(body: Brief, me: Who = Depends(who)):
         # The client's manifest tags too, kept with the interview: it may be imported from the page, which
         # doesn't know the client (review of READ_THEN_ASK_PLAN.md).
         return await main.npc_from_brief(w, body.brief.strip(), progress, list(dict.fromkeys([*tags, *me.tags])),
-                                         body.mode)
+                                         body.mode, body)
     try:
         job = jobs.start(me.project_id, me.claims.sub, "npc-from-brief", run)
     except jobs.Busy as exc:

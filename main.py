@@ -27,7 +27,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, Depends
 from fastapi.responses import StreamingResponse, Response
 
 from models.schema import (
-    CharacterCard, InterviewStart, InterviewAnswer, InterviewEdit, InterviewSourceUpload, AppSettings,
+    CharacterCard, InterviewStart, InterviewAnswer, InterviewEdit, InterviewSourceUpload, AppSettings, BasisIn,
 )
 from services.kobold import KoboldClient
 from services import card_io, atomic
@@ -697,7 +697,7 @@ async def iv_list(w: Where) -> list:
 async def iv_start(w: Where, req: InterviewStart) -> dict:
     """A new interview: its opening line. Add sources next, if any, then ask the first question."""
     try:
-        iv = creator.start(req.kind, req.title)
+        iv = creator.set_basis(creator.start(req.kind, req.title), req)
     except creator.CreatorError as exc:
         raise HTTPException(400, str(exc))
     return _interview_view(await asyncio.to_thread(_save, w, iv))
@@ -827,6 +827,19 @@ async def iv_edit(w: Where, iid: str, key: str, req: InterviewEdit) -> dict:
         return _interview_view(await asyncio.to_thread(_save, w, iv))
 
 
+async def iv_basis(w: Where, iid: str, req: BasisIn) -> dict:
+    """What the character is based on, changed: until it is generated (CHARACTER_BASIS_PLAN.md D-7)."""
+    async with w.lock(iid):
+        iv = await asyncio.to_thread(_interview, w, iid)
+        if iv.status in ("generated", "imported"):
+            raise HTTPException(409, "this one is already generated")
+        try:
+            creator.set_basis(iv, req)
+        except creator.CreatorError as exc:
+            raise HTTPException(400, str(exc))
+        return _interview_view(await asyncio.to_thread(_save, w, iv))
+
+
 def iv_generate(w: Where, iid: str):
     """Stop asking: the AI fills what's open (marked), the draft becomes import files, and a
     dry run gives the review its warnings. SSE."""
@@ -856,7 +869,8 @@ async def iv_files(w: Where, iid: str) -> dict:
     return {"kind": iv.kind, "title": iv.title, "files": iv.result["files"]}
 
 
-async def npc_from_brief(w: Where, brief: str, progress=None, tags=(), mode: str = "fast") -> dict:
+async def npc_from_brief(w: Where, brief: str, progress=None, tags=(), mode: str = "fast",
+                         based: Optional[BasisIn] = None) -> dict:
     """A brief, read as an interview's source: it fills what it says. Detailed, the interview then waits,
     `asking`, for the GM to answer the rest in Create with AI (READ_THEN_ASK_PLAN.md D-2), and nothing joins
     the project until the GM imports it. Fast, the AI fills the rest, marked as the AI's, and the NPC is
@@ -869,6 +883,8 @@ async def npc_from_brief(w: Where, brief: str, progress=None, tags=(), mode: str
             await progress(text)
 
     iv = creator.start("character", "From a brief: " + " ".join(brief.split())[:80])
+    if based is not None:
+        creator.set_basis(iv, based)
     iv.context = {"about": await _cast(project_about, w.project_id)}
     kind = creator.kind_of(iv)
     if tags:                       # kept whole (the Tags field holds 6 of 30 characters), put on at generate
@@ -1627,6 +1643,11 @@ async def answer_interview(project_id: str, iid: str, req: InterviewAnswer, cur:
 @app.put(CREATORS + "/{iid}/aspects/{key}")
 async def edit_interview_aspect(project_id: str, iid: str, key: str, req: InterviewEdit, cur: Ctx = Depends(get_ctx)):
     return await iv_edit(await _where(project_id, cur), iid, key, req)
+
+
+@app.put(CREATORS + "/{iid}/basis")
+async def set_interview_basis(project_id: str, iid: str, req: BasisIn, cur: Ctx = Depends(get_ctx)):
+    return await iv_basis(await _where(project_id, cur), iid, req)
 
 
 @app.post(CREATORS + "/{iid}/generate")

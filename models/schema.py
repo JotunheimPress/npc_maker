@@ -9,7 +9,7 @@ moves between npc_maker, Whimsy and narrative_engine without losing them.
 from __future__ import annotations
 
 from pydantic import BaseModel, Field, field_validator, model_validator
-from typing import List, Optional, Dict, Any
+from typing import Any, Dict, List, Literal, Optional
 import uuid
 from datetime import datetime
 
@@ -165,6 +165,7 @@ def _one_of(allowed: tuple, default: str):
 
 
 ASPECT_STATUSES = ("open", "yours", "ai", "source", "skipped")
+BASES = ("original", "established", "altered")
 INTERVIEW_STATUSES = ("asking", "offered", "generated", "imported")
 
 
@@ -212,6 +213,17 @@ class InterviewSource(BaseModel):
     error: str = ""
 
 
+class BasisIn(BaseModel):
+    """What a character is based on (CHARACTER_BASIS_PLAN.md S-2), as a request gives it."""
+    basis: Literal["original", "established", "altered"] = Field(
+        "original", description="original: the GM's own idea. established: a character from a book, film or game. "
+                                "altered: an alternate version of one")
+    work: str = Field("", max_length=200, description="The work they come from; needed unless original")
+    moment: str = Field("", max_length=200, description="Optional: the point in the story, e.g. just after Patternfall. "
+                                                        "Not used for original")
+    changes: str = Field("", max_length=1000, description="Optional: what is different about an altered one")
+
+
 class Interview(BaseModel):
     """One Create with AI interview (#62). Stored in data/u/<uid>/creators/<id>.json."""
     schema_version: int = 1
@@ -228,6 +240,11 @@ class Interview(BaseModel):
     # Where it belongs (#63): {"world_id", "about"}. `about` (the world's rules, cast and lore
     # titles) goes into every prompt, so a character can be made to fit the world.
     context: Dict[str, Any] = {}
+    # What the character is based on (CHARACTER_BASIS_PLAN.md). One stored before this is original.
+    basis: str = "original"
+    work: str = ""
+    moment: str = ""
+    changes: str = ""
     # A step still running in the background ("Reading amber.txt"); "" when idle. The page
     # shows it and checks back, so a step outlives a dropped stream (2026-11-12).
     working: str = ""
@@ -236,8 +253,13 @@ class Interview(BaseModel):
 
     _status = field_validator("status", mode="before")(_one_of(INTERVIEW_STATUSES, "asking"))
 
+    @field_validator("basis", mode="before")
+    @classmethod
+    def _basis(cls, v: Any) -> str:
+        return v if v in BASES else "original"
 
-class InterviewStart(BaseModel):
+
+class InterviewStart(BasisIn):
     kind: str
     title: str = ""
     world_id: str = ""                   # make it for this world (its cast and lore are known)

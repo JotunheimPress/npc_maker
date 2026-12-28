@@ -72,7 +72,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Ticket: #1
 - Done 2026-12-28: `tests/test_creator.py` → 38 passed, 1 skipped; the whole suite fails only the two sign-in tests that fail on `master`.
 
-### [ ] S-2: an interview knows what its character is based on
+### [x] S-2: an interview knows what its character is based on
 - Files: `models/schema.py`, `services/creator.py`, `main.py`, `pantheon_web/api_v1.py`, `openapi/v1.json`,
   `tests/test_interviews.py`, `tests/test_brief.py`
 - Interfaces: `Interview.basis: "original" | "established" | "altered"`, `.work`, `.moment`, `.changes` (text). The same
@@ -86,6 +86,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   OpenAPI drift test passes.
 - Needs: nothing
 - Ticket: #2
+- Done 2026-12-28: the whole suite → 528 passed; it fails only the two sign-in tests that fail on `master`.
 
 ### [ ] S-3: the AI is told, and what it fills from memory is labelled
 - Files: `services/creator.py`, `services/creator_kinds.py`, `main.py` (`_interview_view`), `tests/test_creator.py`
@@ -161,3 +162,6 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Choosing another model. S-5 makes that comparison possible later.
 
 ## Decided while building
+
+- **D-14: an unknown basis, or a text that is too long, is a 400,** not the 422 S-2 names: this API answers every
+  invalid request that way. (Claude)
