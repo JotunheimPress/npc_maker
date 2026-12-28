@@ -416,6 +416,30 @@ def portrait_job_steps(page, card_id: str) -> None:
     page.click('.pt-cand [data-act="cand-approve"] >> nth=0')
     page.wait_for_selector(".pt-cand.on", timeout=10_000)
     page.wait_for_function("document.querySelector('#st-portrait img') !== null", timeout=10_000)
+    # Another style for the next ones: the prompt follows it, an edited prompt stays, and each picture says its style.
+    first = "Cinematic Aristocratic Fantasy"
+    page.wait_for_selector(f"#st-gen-style option[value='']:text-is('{first} (the default)')", state="attached", timeout=10_000)
+    assert first in page.inner_text(".pt-cand-style >> nth=0")
+    other = page.locator("#st-gen-style optgroup[label=Presets] option").first
+    name, value = other.inner_text(), other.get_attribute("value")
+    page.click('[data-act="prompt-preview"]')
+    page.wait_for_function("!document.querySelector('#st-prompt').hidden", timeout=10_000)
+    before = page.input_value("#st-prompt")
+    page.select_option("#st-gen-style", value)
+    page.wait_for_function("t => document.querySelector('#st-prompt').value !== t", arg=before, timeout=10_000)
+    page.fill("#st-prompt", "my own words")
+    page.select_option("#st-gen-style", "")
+    page.wait_for_selector(".wapyt-toasts:has-text('Your own prompt is kept')", timeout=5_000)
+    assert page.input_value("#st-prompt") == "my own words"
+    page.select_option("#st-gen-style", value)
+    assert page.inner_text("#st-status") == "", "choosing how to draw doesn't change the NPC"
+    page.select_option("#st-gen-count", "1")
+    page.click('[data-act="draw"]')
+    page.wait_for_selector(f".pt-cand-style:text-is('{name}')", timeout=30_000)
+    assert page.input_value("#st-gen-style") == value, "the choice stays"
+    page.wait_for_timeout(400)
+    page.locator(".pt-gen").scroll_into_view_if_needed()
+    page.screenshot(path=str(SHOTS / "portrait-in-a-style.png"))
 
 
 def portrait_style_steps(page) -> None:

@@ -136,6 +136,9 @@ def test_the_studio_saves_looks_and_previews(town):
     assert run(s.load(town["pid"], town["mara"]))["card"]["look"] == {"hair": "red curls"}
     shown = run(s.portrait_prompt(town["pid"], fields, {"hair": "red curls"}))
     assert shown["ok"] and "Red curls." in shown["positive"]
+    assert shown["template_id"] == pt.BUILT_IN_ID
+    inked = run(s.portrait_prompt(town["pid"], fields, {"hair": "red curls"}, pt.SDXL_PRESET_ID))      # the style picked there
+    assert inked["template_id"] == pt.SDXL_PRESET_ID and "ed curls" in inked["positive"], inked
     assert main  # the store is the test's in-memory one
 
 
