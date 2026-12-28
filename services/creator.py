@@ -107,6 +107,8 @@ class Kind:
     check: Callable[[Dict[str, Any], Any], Dict[str, Any]]               # -> {"warnings", "summary"}
     do_import: Callable[[Dict[str, Any], Any], Dict[str, Any]]           # -> {"open": route, "label"}
     extra_rules: str = ""                           # what the question prompt should keep in mind
+    designer: str = ""                              # the system message where the AI has ideas of its own:
+                                                    # asking and deciding, never reading a document or an answer
     needs_world: bool = False                       # started only from a world (a campaign, #65)
 
     def aspect(self, key: str) -> Optional[Aspect]:
@@ -365,6 +367,11 @@ def _shape_line(a: Aspect) -> str:
     return f"a short text (at most {a.max_chars} characters)"
 
 
+def _ask_for(a: Aspect) -> str:
+    """The hint, with what to aim for. Never in a prompt that reads a document: that one adds nothing."""
+    return f"{a.hint} {a.aim}".strip()
+
+
 def _subject(iv: Interview) -> str:
     """The one person this interview is about, when its source describes several (N3_PLAN.md D-8)."""
     s = (iv.context or {}).get("subject") or {}
@@ -406,7 +413,7 @@ def question_prompt(iv: Interview, kind: Kind, a: Aspect) -> str:
         f"Settled so far:\n{draft}\n\n"
         f"The conversation so far:\n{_recent(iv)}\n\n"
         f"{src}"
-        f"Now ask about ONE thing: {a.label}. {a.hint}\n{choices}"
+        f"Now ask about ONE thing: {a.label}. {_ask_for(a)}\n{choices}"
         "Write one short, friendly question in plain words (one or two sentences). If the source "
         "documents already say something about it, mention what they say and ask whether to keep or "
         "change it. Then give two or three short, concrete suggested answers that fit what is settled; "
@@ -432,7 +439,7 @@ def answer_prompt(iv: Interview, kind: Kind, a: Aspect, answer: str) -> str:
 
 
 def decide_prompt(iv: Interview, kind: Kind, aspects: List[Aspect]) -> str:
-    lines = [f'- "{a.key}" ({a.label}): {a.hint} Value: {_shape_line(a)}' for a in aspects]
+    lines = [f'- "{a.key}" ({a.label}): {_ask_for(a)} Value: {_shape_line(a)}' for a in aspects]
     return (
         f"Someone is creating {kind.label} for Whimsy and left these to you. {kind.extra_rules}\n\n"
         f"{_about(iv)}"
@@ -454,7 +461,7 @@ def digest_prompt(kind: Kind, name: str, chunk: str, part: str) -> str:
     )
 
 
-async def _ask_json(model, prompt: str, tokens: int, label: str = "") -> Optional[dict]:
+async def _ask_json(model, prompt: str, tokens: int, label: str = "", system: str = "") -> Optional[dict]:
     """The model's JSON answer, or None if it can't be read (the caller falls back). KoboldCPP not
     answering at all stops the step: CreatorError, and the interview is put back as it was (D-13)."""
     from services.kobold import ModelUnreachable
@@ -462,7 +469,7 @@ async def _ask_json(model, prompt: str, tokens: int, label: str = "") -> Optiona
     mark = _k.CALL_LABEL.set(label or "-")
     try:
         raw = await model.generate_answer(prompt, {"max_length": tokens, "temperature": 0.4, "top_p": 0.9,
-                                                   "rep_pen": 1.05})
+                                                   "rep_pen": 1.05, **({"system": system} if system else {})})
     except ModelUnreachable as exc:
         raise CreatorError(f"{exc}; nothing was changed") from None
     except Exception:
@@ -475,7 +482,7 @@ async def _ask_json(model, prompt: str, tokens: int, label: str = "") -> Optiona
 async def ask(model, iv: Interview, kind: Kind, a: Aspect) -> InterviewTurn:
     """The question about one aspect, with suggestions. Falls back to the aspect's own label
     if the model's answer can't be read."""
-    out = await _ask_json(model, question_prompt(iv, kind, a), QUESTION_TOKENS) or {}
+    out = await _ask_json(model, question_prompt(iv, kind, a), QUESTION_TOKENS, system=kind.designer) or {}
     q = " ".join(str(out.get("question") or "").split())[:400] or f"What about {a.label.lower()}? {a.hint}".strip()
     opts = []
     for o in out.get("options") if isinstance(out.get("options"), list) else []:
@@ -493,7 +500,7 @@ async def decide(model, iv: Interview, kind: Kind, aspects: List[Aspect]) -> Lis
     if not aspects:
         return []
     out = await _ask_json(model, decide_prompt(iv, kind, aspects), PATCH_TOKENS * 2,
-                          "decide " + ",".join(a.key for a in aspects)) or {}
+                          "decide " + ",".join(a.key for a in aspects), kind.designer) or {}
     got = out.get("set") if isinstance(out.get("set"), dict) else out
     named = {kind.named(k).key: v for k, v in (got.items() if isinstance(got, dict) else []) if kind.named(k)}
     filled = []

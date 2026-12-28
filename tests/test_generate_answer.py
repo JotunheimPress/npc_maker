@@ -147,3 +147,11 @@ def test_each_call_logs_its_label_tokens_and_seconds(caplog):
         kobold.CALL_LABEL.reset(mark)
     line = caplog.records[-1].getMessage()
     assert line.startswith("model call digest 1/2:") and "answer 42 tok of 900" in line and "ran " in line
+
+
+def test_a_system_message_goes_first_and_is_not_a_sampler():
+    _, sent = _ask("ok", {"max_length": 50, "system": "You design characters."})
+    assert sent["json"]["messages"] == [{"role": "system", "content": "You design characters."},
+                                        {"role": "user", "content": "Summarize."}]
+    assert "system" not in sent["json"]
+    assert [m["role"] for m in _ask("ok")[1]["json"]["messages"]] == ["user"]

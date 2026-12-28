@@ -174,7 +174,8 @@ class Aspect(BaseModel):
     `choices`. Required aspects are asked first; optional ones only when the user goes deeper."""
     key: str
     label: str
-    hint: str = ""                       # what to find out, for the question prompt
+    hint: str = ""                       # what to find out, for every prompt and the page
+    aim: str = ""                        # what makes a good one: only where the AI has ideas (asking, deciding)
     required: bool = True
     shape: str = "text"
     choices: List[str] = []

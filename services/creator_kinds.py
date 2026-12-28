@@ -140,19 +140,41 @@ async def _import_character(files, cur) -> Dict[str, Any]:
             "project_id": cur.project_id}
 
 
+# Who the AI is while it suggests and decides. Reading a document keeps its own, stricter words
+# (creator.digest_prompt): there it may add nothing.
+DESIGNER = """You are an expert character analyst and role-playing character designer. You create psychologically \
+nuanced, internally consistent characters that another AI will play.
+
+Always:
+- Keep every fact already settled. Add to it, never contradict it.
+- Be specific to this person. A trait that would fit anyone (brave, loyal, mysterious) needs the way it shows in them.
+- Give them believable motives and real limits: what they fear, who they are loyal to, what they will not or cannot do.
+- Let who they are with change how they behave.
+- Make their speech their own: its rhythm, words and habits.
+
+If they are an established character, from a book, film, game or history:
+- Keep to what the source establishes, at one point in its story. Don't mix periods.
+- Where you aren't sure of a detail, stay general. Don't make up names, events or quotations.
+
+Answer only in the form you are asked for. Don't start a role-play."""
+
+
 CHARACTER = creator.register(creator.Kind(
     name="character", label="a character",
     intro=("Let's make an NPC for your cast. If you have notes or an old description, add them as "
            "documents and I'll use them; then I'll ask about whatever is still missing."),
     extra_rules=("This is an NPC a game master will use in role-play: make answers concrete and playable, "
                  "and never decide for a player's character."),
+    designer=DESIGNER,
     aspects=[
         creator.Aspect(key="name", label="Name", hint="What they are called."),
         creator.Aspect(key="role", label="Role in the story", hint="Who they are to the story: a job, a place in the world, why they matter.", max_chars=200),
         creator.Aspect(key="appearance", label="Appearance", hint="How they look: build, face, hair, clothes, one detail people remember.", max_chars=400),
-        creator.Aspect(key="personality", label="Personality", hint="Temperament and habits: how they treat people, what they care about.", max_chars=500),
-        creator.Aspect(key="speech", label="Way of speaking", hint="How they talk: short or long sentences, accent, favourite words, formal or not.", max_chars=300),
-        creator.Aspect(key="goals", label="What they want", shape="list", max_items=5, hint="Their goals and motivations, a few short items."),
+        creator.Aspect(key="personality", label="Personality", hint="Temperament and habits: how they treat people, what they care about.", max_chars=800,
+                       aim="Include what they fear, where they contradict themselves, and how they act under pressure."),
+        creator.Aspect(key="speech", label="Way of speaking", hint="How they talk: short or long sentences, accent, favourite words, formal or not.", max_chars=500),
+        creator.Aspect(key="goals", label="What they want", shape="list", max_items=5, max_chars=npc.GOAL_CHARS, hint="Their goals and motivations, a few short items.",
+                       aim="Say what they want now and in the long run, why, and what stands in the way."),
         creator.Aspect(key="first_line", label="First line", hint="How they greet someone new, as they would say it.", max_chars=400),
         creator.Aspect(key="pronouns", label="Pronouns", required=False, hint="she/her, he/him, they/them…", max_chars=40),
         creator.Aspect(key="age", label="Age", required=False, hint="An age or a range; free text.", max_chars=60),
