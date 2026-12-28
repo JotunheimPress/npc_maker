@@ -265,3 +265,14 @@ def test_an_unknown_mode_is_refused_inside_too(town):
     w = main.Where(town["pid"], town["gale"].user.id)
     with pytest.raises(creator.CreatorError, match="mode"):
         asyncio.run(main.npc_from_brief(w, "A ferryman", mode="Fast"))
+
+
+def test_a_brief_may_say_what_the_character_is_based_on(api, town, model):
+    """CHARACTER_BASIS_PLAN.md S-2: kept with its interview; one that names no work starts no job."""
+    pid, t = town["pid"], town["tokens"]["editor"]
+    r = _brief(api, pid, t, mode="detailed", basis="established", work="The Chronicles of Amber")
+    done = _wait(api, pid, r.json()["id"], t)
+    iv = api.get(f"/api/v1/projects/{pid}/interviews/{done['interview_id']}", headers=_h(t)).json()
+    assert (iv["basis"], iv["work"]) == ("established", "The Chronicles of Amber")
+    r = _brief(api, pid, t, mode="detailed", basis="altered")
+    assert r.status_code == 400 and "which work" in r.text

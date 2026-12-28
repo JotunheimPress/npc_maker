@@ -505,6 +505,14 @@ def creator_steps(page) -> None:
     page.fill(".wapyt-msg-dialog input", "Smoke Interview")
     page.click(".wapyt-msg-dialog .wapyt-msg-btn:has-text('OK')")
     page.wait_for_selector("#cr-msgs", timeout=15_000)
+    # What they are based on (CHARACTER_BASIS_PLAN.md S-4): no start without the work's name, then saved.
+    page.check("#cr-basis input[value=established]")
+    page.click("[data-begin]")
+    page.wait_for_timeout(500)
+    assert page.locator("[data-skip]").count() == 0, "it started without knowing which work"
+    page.fill("#cr-b-work", "The Smoke Saga")
+    page.keyboard.press("Tab")
+    page.wait_for_selector("[data-basis-edit]:has-text('The Smoke Saga')", timeout=10_000)
     if page.locator("[data-begin]").count():
         page.click("[data-begin]")
         page.wait_for_timeout(3000)

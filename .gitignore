@@ -42,3 +42,6 @@ eval/repetition/RESULTS.md
 eval/campaign/results/
 eval/campaign_memory/results/
 eval/campaign_memory/local/
+
+# What eval/characters.py made
+eval/results/

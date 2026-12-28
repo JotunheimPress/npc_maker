@@ -137,6 +137,18 @@ class Creator:
         return await self._call(main.edit_interview_aspect, project_id or "", iid or "", key or "",
                                 InterviewEdit(value=value))
 
+    async def basis(self, project_id: str, iid: str, basis: str, work: str = "", moment: str = "",
+                    changes: str = "") -> dict:
+        """What the character is based on, until it is generated (CHARACTER_BASIS_PLAN.md S-4)."""
+        import main
+        from models.schema import BasisIn
+
+        try:
+            req = BasisIn(basis=basis, work=work or "", moment=moment or "", changes=changes or "")
+        except ValueError:
+            return {"ok": False, "error": "that is too long, or not one of the choices"}
+        return await self._call(main.set_interview_basis, project_id or "", iid or "", req)
+
     async def do_import(self, project_id: str, iid: str) -> dict:
         """Into the interview's project, the one the page shows."""
         import main
