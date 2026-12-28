@@ -922,3 +922,17 @@ textarea.pt-prompt { width: 100%; box-sizing: border-box; resize: vertical; }
 .pt-task-act { display: flex; gap: 6px; flex: none; }
 .pt-task-none { padding: 6px 2px; }
 @media (max-width: 700px) { .pt-tasks-txt { display: none; } }
+
+/* Hub (ui/hub.py) */
+.pt-hub-list { display: flex; flex-direction: column; gap: 10px; }
+.pt-hub-item { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--bg2); }
+.pt-hub-item > div { min-width: 0; overflow-wrap: anywhere; }
+.pt-hub-item small { color: var(--mut); }
+.pt-hub-item p { margin: 6px 0 0; }
+.pt-hub-item .pt-btn { flex: none; }
+.pt-hub-modal { padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+.pt-hub-modal .pt-setting input, .pt-hub-modal .pt-setting select { width: 100%; }
+.pt-hub-texts { margin: 0 0 12px; padding-left: 18px; overflow-wrap: anywhere; }
+.pt-hub-texts small { color: var(--mut); }
+@media (max-width: 600px) { .pt-hub-item { flex-direction: column; align-items: flex-start; } }

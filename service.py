@@ -26,6 +26,7 @@ Environment:
 | ``PANTHEON_PORT`` | 7865 | listen port, and the port in the browser's address — publish it on the same number |
 | ``PANTHEON_BIND`` | 0.0.0.0 | listen address |
 | ``PANTHEON_DATA_DIR`` | ./data | a throwaway library for dev/test |
+| ``HUB_SOURCES`` | none | the content hubs, as JSON (services/hub.py); the first folder can be published to |
 | ``JP_AUTH_URL`` | http://jp-auth:8080 | where jp-auth answers |
 """
 from __future__ import annotations
@@ -151,6 +152,8 @@ def _sign_out_at_jp_auth(application) -> None:
 
 def build_web_app():
     _require_database()
+    from services import hub
+    hub.hub()                                   # a mistake in HUB_SOURCES stops the start, not a page later
     application = create_app(PytinctureConfig(
         modules_path=str(APPCODE),
         default_application=APPLICATION,

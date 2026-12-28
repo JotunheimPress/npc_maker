@@ -9,7 +9,8 @@ the theme to Ember and back. Run it against a scratch library (PANTHEON_DATA_DIR
 real one — it signs in as a real account. No model is needed.
 
 Sign-in is jp-auth's (N2_PLAN.md S-3): run it against the fake one, `python -m tests.fake_auth_server`,
-with PANTHEON_USER as its admin (FAKE_ADMIN), and the app's JP_AUTH_URL pointing at it. It makes an
+with PANTHEON_USER as its admin (FAKE_ADMIN), and the app's JP_AUTH_URL pointing at it. HUB_SOURCES names a scratch
+folder "Halo", filled by `python -m tests.seed_hub DIR`. It makes an
 invite, signs up a second account with it in a second window, and signs that one out.
 """
 from __future__ import annotations
@@ -26,7 +27,7 @@ USER = os.environ["PANTHEON_USER"]
 PASS = os.environ["PANTHEON_PASS"]
 CHROME = os.path.expanduser(os.environ.get("CHROME", ""))
 SHOTS = Path(sys.argv[1] if len(sys.argv) > 1 else "tests/shots")
-ROUTES = ["discover", "create-ai", "portrait-style", "settings"]   # the rail's tiles
+ROUTES = ["discover", "create-ai", "portrait-style", "hub", "settings"]   # the rail's tiles
 
 
 def _chunk(png: bytes, key: str) -> bytes:
@@ -453,6 +454,64 @@ def portrait_style_steps(page) -> None:
                            timeout=15_000)
 
 
+def hub_steps(page) -> None:
+    """Content hub S-6: an admin publishes a style, adds it in a second project whose default stays, and a character."""
+    first = _project(page)
+    page.evaluate("location.hash = '#/hub'")
+    page.wait_for_selector("h1:has-text('Hub')", timeout=20_000)
+    page.click('[data-act="publish"]')
+    page.fill('[data-hub="by"]', "Smoke")
+    page.fill('[data-hub="licence"]', "CC0")
+    page.click('[data-hub-act="preview"]')
+    page.wait_for_selector(".pt-hub-texts li:has-text('CC0')", timeout=15_000)
+    name = page.locator('[data-hub="style"] option').first.inner_text()
+    assert name in page.inner_text(".pt-hub-texts")
+    page.screenshot(path=str(SHOTS / "hub-publish.png"))
+    page.click('[data-hub-act="send"]')
+    page.wait_for_selector(f".pt-hub-item:has-text('{name}')", timeout=15_000)
+
+    page.click('[data-pact="new"]')
+    page.wait_for_selector(".wapyt-msg-dialog input", timeout=5_000)
+    page.fill(".wapyt-msg-dialog input", "Smoke Second")
+    page.click(".wapyt-msg-dialog .wapyt-msg-btn:has-text('OK')")
+    page.wait_for_function(f"sessionStorage.getItem('npc_maker.project') !== '{first}'", timeout=15_000, polling=250)
+    page.wait_for_selector(".pt-hero:has-text('This cast is empty')", timeout=15_000)
+    second = _project(page)
+    page.evaluate("location.hash = '#/hub'")
+    page.click(f".pt-hub-item:has-text('{name}') [data-act=add]")
+    page.wait_for_selector(".pt-hub-item:has-text('You have it as')", timeout=15_000)
+    page.evaluate("location.hash = '#/portrait-style'")
+    page.wait_for_selector(f".pt-tpl:has-text('{name}')", timeout=15_000)
+    assert "Cinematic Aristocratic Fantasy" in page.inner_text(".pt-tpl:has-text('· default')")
+    page.screenshot(path=str(SHOTS / "hub-style-added.png"))
+
+    page.select_option("#pt-project", first)
+    page.wait_for_function(f"sessionStorage.getItem('npc_maker.project') === '{first}'", timeout=15_000, polling=250)
+    page.wait_for_selector(".pt-card", timeout=15_000)
+    page.evaluate("location.hash = '#/hub/character'")
+    page.wait_for_selector(".pt-hub-item:has-text('Smoke Stranger')", timeout=15_000)
+    assert "<b>unescaped</b>" in page.inner_text(".pt-hub-list"), "a hub's text is text"
+    page.click(".pt-hub-item:has-text('Smoke Tester') [data-act=add]")
+    page.wait_for_selector("h2:has-text('is here already')", timeout=5_000)
+    page.wait_for_timeout(400)                        # it fades in
+    page.screenshot(path=str(SHOTS / "hub-taken.png"))
+    page.click("[data-close]")
+    page.click(".pt-hub-item:has-text('Smoke Stranger') [data-act=add]")
+    page.wait_for_selector(".pt-hub-item:has-text('You have it as Smoke Stranger')", timeout=15_000)
+    page.screenshot(path=str(SHOTS / "hub.png"))
+    page.evaluate("location.hash = '#/discover'")
+    page.wait_for_selector(".pt-card:has-text('Smoke Stranger')", timeout=15_000)
+
+    page.select_option("#pt-project", second)
+    page.wait_for_function(f"sessionStorage.getItem('npc_maker.project') === '{second}'", timeout=15_000, polling=250)
+    page.click('[data-pact="delete"]')
+    page.click(".wapyt-msg-dialog .wapyt-msg-btn:has-text('Delete')")
+    page.wait_for_function(f"sessionStorage.getItem('npc_maker.project') !== '{second}'", timeout=15_000, polling=250)
+    page.select_option("#pt-project", first)
+    page.wait_for_function(f"sessionStorage.getItem('npc_maker.project') === '{first}'", timeout=15_000, polling=250)
+    page.wait_for_selector(".pt-card", timeout=15_000)
+
+
 def console_steps(page, card_id: str) -> None:
     """S-9: Test opens from the profile, a reply streams in, and closing it keeps nothing. Run with
     KOBOLD_URL on tests/fake_kobold_server.py, which answers "Evening, stranger." (no model, no GPU)."""
@@ -557,6 +616,7 @@ def run_steps(page, browser) -> None:
     console_steps(page, card_id)
     portrait_job_steps(page, card_id)
     portrait_style_steps(page)
+    hub_steps(page)
     cast_steps(page)
     project_steps(page)
     cast_io_steps(page)

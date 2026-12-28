@@ -140,12 +140,15 @@ class FakeStore:
             return sorted(self.accts.values(), key=lambda a: a.name.casefold())
 
     def update_account(self, by: str, account_id: str, *, disabled: Optional[bool] = None,
-                       can_create_projects: Optional[bool] = None, new_password: Optional[str] = None) -> Account:
+                       can_create_projects: Optional[bool] = None, new_password: Optional[str] = None,
+                       name: Optional[str] = None) -> Account:
         with self.lock:
             self._admin(by)
             a = self.accts.get(account_id)
             if a is None:
                 raise NotFound("no such account")
+            if name is not None:
+                a = replace(a, name=name)
             if disabled is not None:
                 if account_id == by and disabled:
                     raise Forbidden("an admin can't disable themself")

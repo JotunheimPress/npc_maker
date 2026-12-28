@@ -25,6 +25,7 @@ from bff.shell import Shell
 from ui.common import Listeners, attr, by_id, closest, esc, failed, sign_out, spawn, toast
 from ui.creator import CreatorView
 from ui.discover import DiscoverView
+from ui.hub import HubView
 from ui.portraits import PortraitStyleView, PresetLibraryView
 from ui.settings import HelpView, SettingsView
 from ui.studio import StudioView
@@ -36,6 +37,7 @@ TILES = [  # (route, label, icon)
     ("discover", "Cast", "mdi-account-group-outline"),   # the Cast screen, home
     ("create-ai", "Create with AI", "mdi-creation-outline"),
     ("portrait-style", "Portrait style", "mdi-palette-outline"),
+    ("hub", "Hub", "mdi-bookshelf"),                      # content hubs: styles and characters to add
     ("settings", "Settings", "mdi-cog-outline"),
 ]
 SCREENS = {
@@ -44,6 +46,7 @@ SCREENS = {
     "help": HelpView,
     "create-ai": CreatorView,       # Create with AI (#62): the list, or #/create-ai/<id>
     "portrait-style": PortraitStyleView,   # N3: the project's portrait templates, or #/portrait-style/<id>
+    "hub": HubView,                 # jp-parent docs/spec-content-hub.md S-6: #/hub, or #/hub/character
     "portrait-presets": PresetLibraryView,  # the app-wide preset library, for admins (PRESETS_PLAN.md S-4)
 }
 # Routes that light up a tile other than their own name.

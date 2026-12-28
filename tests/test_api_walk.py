@@ -91,3 +91,16 @@ def test_each_preset_route_turns_away_who_may_not_use_it(api, town, method, path
         _problem(r, 403, "forbidden")                     # an owner of a project isn't an admin
     else:
         assert r.status_code == 200, r.text
+
+
+def test_the_walk_sees_every_hub_route(api, town):
+    served = {(m, r.path) for r in api_v1.router.routes if r.path.startswith("/api/v1/hub/") for m in r.methods}
+    assert served == set(api_v1.HUB_ROUTES)
+    for (method, path), need in api_v1.HUB_ROUTES.items():
+        assert api.request(method, path).status_code == 401
+        _problem(api.request(method, path, headers=_h(town["tokens"]["expired"])), 401, "unauthenticated")
+        r = api.request(method, path, headers=_h(town["tokens"]["owner"]))
+        if need == "admin":
+            _problem(r, 403, "forbidden")                     # an owner of a project isn't an admin
+        else:
+            assert r.status_code == 200, r.text
