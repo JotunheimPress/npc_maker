@@ -462,7 +462,7 @@ def hub_steps(page) -> None:
     page.click('[data-act="publish"]')
     page.fill('[data-hub="by"]', "Smoke")
     page.click('[data-hub-act="preview"]')
-    page.wait_for_selector(".pt-hub-texts li:has-text('CC0')", timeout=15_000)
+    page.wait_for_selector(".pt-hub-texts li:has-text('Smoke')", timeout=15_000)
     name = page.locator('[data-hub="style"] option').first.inner_text()
     assert name in page.inner_text(".pt-hub-texts")
     page.screenshot(path=str(SHOTS / "hub-publish.png"))
