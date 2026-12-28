@@ -344,6 +344,205 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HubAbout": {
+        "description": "What its author says about an item.",
+        "properties": {
+          "about": {
+            "default": "",
+            "title": "About",
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "original",
+              "fan work",
+              "licensed"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "by": {
+            "description": "A name they chose, never taken from an account",
+            "title": "By",
+            "type": "string"
+          },
+          "licence": {
+            "title": "Licence",
+            "type": "string"
+          },
+          "notes": {
+            "default": "",
+            "description": "What changed in this version",
+            "title": "Notes",
+            "type": "string"
+          },
+          "rating": {
+            "enum": [
+              "everyone",
+              "teen",
+              "mature"
+            ],
+            "title": "Rating",
+            "type": "string"
+          }
+        },
+        "required": [
+          "by",
+          "basis",
+          "licence",
+          "rating"
+        ],
+        "title": "HubAbout",
+        "type": "object"
+      },
+      "HubAdd": {
+        "properties": {
+          "characters": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/HubPick"
+            },
+            "title": "Characters",
+            "type": "array"
+          },
+          "dry_run": {
+            "default": false,
+            "description": "Say what would be added, and save nothing",
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "styles": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/HubPick"
+            },
+            "title": "Styles",
+            "type": "array"
+          }
+        },
+        "title": "HubAdd",
+        "type": "object"
+      },
+      "HubAdded": {
+        "properties": {
+          "characters": {
+            "description": "The item, `how` (added, kept, replaced), `here`, `npc_id`, `added_as`",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Characters",
+            "type": "array"
+          },
+          "dry_run": {
+            "title": "Dry Run",
+            "type": "boolean"
+          },
+          "notes": {
+            "description": "What to tell the person, e.g. what a style will be drawn with",
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "styles": {
+            "description": "The item, `how` (added, kept), `here`, `template_id`, `added_as`",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Styles",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dry_run",
+          "styles",
+          "characters",
+          "notes"
+        ],
+        "title": "HubAdded",
+        "type": "object"
+      },
+      "HubItems": {
+        "properties": {
+          "items": {
+            "description": "Each item's manifest, with its `source`",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "problems": {
+            "description": "`source`, `detail`: hubs or files that can't be read now",
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Problems",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "problems"
+        ],
+        "title": "HubItems",
+        "type": "object"
+      },
+      "HubPick": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name_taken": {
+            "default": "keep",
+            "description": "When it is here already, by hub id or (a character) by name: keep what is here, add it beside, or replace it (a character, whose id stays)",
+            "enum": [
+              "keep",
+              "beside",
+              "replace"
+            ],
+            "title": "Name Taken",
+            "type": "string"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first hub that has it, if left out",
+            "title": "Source"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The newest, if left out",
+            "title": "Version"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "HubPick",
+        "type": "object"
+      },
       "ImportDone": {
         "properties": {
           "added": {
@@ -1040,6 +1239,19 @@
             "title": "Built In",
             "type": "boolean"
           },
+          "hub": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The content hub item it was added from, and the one it is `published` as",
+            "title": "Hub"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1215,6 +1427,95 @@
         "summary": "Health",
         "tags": [
           "health"
+        ]
+      }
+    },
+    "/api/v1/hub/items": {
+      "get": {
+        "description": "What the content hubs this server reads hold, the newest version of each item. Any signed-in caller.",
+        "operationId": "list_hub_items_api_v1_hub_items_get",
+        "parameters": [
+          {
+            "description": "Comma-separated kinds",
+            "in": "query",
+            "name": "kind",
+            "required": false,
+            "schema": {
+              "default": "style,character",
+              "description": "Comma-separated kinds",
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubItems"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Hub Items",
+        "tags": [
+          "hub"
+        ]
+      },
+      "post": {
+        "description": "Put an item's file in this machine's hub: a style's from here, or a setting's, era's or character's from\nnarrative_engine. A version that is there already is a 409, never replaced. Admins only.",
+        "operationId": "publish_hub_item_api_v1_hub_items_post",
+        "requestBody": {
+          "content": {
+            "application/zip": {
+              "schema": {
+                "format": "binary",
+                "type": "string"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Publish Hub Item Api V1 Hub Items Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Publish Hub Item",
+        "tags": [
+          "hub"
         ]
       }
     },
@@ -1640,6 +1941,64 @@
         "summary": "Export Cast",
         "tags": [
           "npcs"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/hub/add": {
+      "post": {
+        "description": "Portrait styles and characters from a hub, made the project's own: all of what was picked, or nothing. A style\nnever becomes the default. Settings and eras are narrative_engine's to add.",
+        "operationId": "add_from_hub_api_v1_projects__project_id__hub_add_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HubAdd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HubAdded"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add From Hub",
+        "tags": [
+          "hub"
         ]
       }
     },
@@ -4534,6 +4893,84 @@
         "summary": "Put Portrait Template",
         "tags": [
           "portraits"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/portrait-templates/{template_id}/hub-item": {
+      "post": {
+        "description": "One of the project's own styles as a content hub item: its next version. It goes nowhere from here. `preview`:\nevery text that would go out, and nothing is saved.",
+        "operationId": "portrait_template_hub_item_api_v1_projects__project_id__portrait_templates__template_id__hub_item_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "template_id",
+            "required": true,
+            "schema": {
+              "title": "Template Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "title": "Project Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "preview",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Preview",
+              "type": "boolean"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HubAbout"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "a `jp_hub_item` file; with `preview`, JSON"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Portrait Template Hub Item",
+        "tags": [
+          "hub"
         ]
       }
     },

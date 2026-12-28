@@ -70,6 +70,12 @@ fi
 
 mkdir -p "$SCRIPT_DIR/data"
 
+# The Halo's content hub (jp-parent docs/spec-content-hub.md): npc_maker is the one that writes to it.
+HUB_DIR="${HUB_DIR:-$HOME/jotunheimPress/hub}"
+mkdir -p "$HUB_DIR"
+[[ -n "${HUB_SOURCES:-}" ]] || HUB_SOURCES='[{"name": "Halo", "path": "/hub"}]'
+echo "==> Content hub: $HUB_DIR"
+
 NET_ARG="--network=$NETWORK"
 KOBOLD_URL="http://koboldcpp:5001"
 echo "==> Joining network: $NETWORK (backends reachable by container name)"
@@ -101,6 +107,8 @@ podman run -d \
   -e "KOBOLD_URL=${KOBOLD_URL}" \
   -e "TZ=${TZ_VAL}" \
   -v "$SCRIPT_DIR/data:/app/data:z" \
+  -v "$HUB_DIR:/hub:z" \
+  -e "HUB_SOURCES=$HUB_SOURCES" \
   -v "$DB_ENV:/run/npc_maker/npc_maker.env:ro,z" \
   -e "JP_AUTH_URL=$JP_AUTH_URL" \
   -e "COMFYUI_URL=$COMFYUI_URL" \

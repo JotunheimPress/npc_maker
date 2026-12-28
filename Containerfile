@@ -55,7 +55,7 @@ COPY --from=muninn-git /src /
 #   podman build --build-context bifrost-src=../bifrost .
 FROM ${PYTHON_IMAGE} AS bifrost-git
 ARG BIFROST_REPO=https://github.com/JotunheimPress/bifrost.git
-ARG BIFROST_REF=8d01517d8e3939fca370fb093f7a4fabfe35f460
+ARG BIFROST_REF=0bc8b2f866023b2e5279969f4993c1705b3f9198
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 RUN git clone --filter=blob:none "$BIFROST_REPO" /src \
@@ -87,7 +87,7 @@ COPY --from=muninn-src / /tmp/muninn
 RUN pip install --no-cache-dir /tmp/muninn && rm -rf /tmp/muninn
 # Bifrost: signing in through jp-auth and checking its tokens (N2_PLAN.md S-2).
 COPY --from=bifrost-src / /tmp/bifrost
-RUN pip install --no-cache-dir "/tmp/bifrost[fastapi]" && rm -rf /tmp/bifrost
+RUN pip install --no-cache-dir "/tmp/bifrost[fastapi,hub]" && rm -rf /tmp/bifrost
 COPY main.py run.py manage.py service.py ./
 COPY models/ ./models/
 COPY services/ ./services/

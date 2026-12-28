@@ -1231,8 +1231,10 @@ async def console_for(project_id: str, npc_id: str, persona, turns, cur: Ctx):
 # --------------------------------------------------------------------------
 def _template_view(t, built_in: bool = False) -> dict:
     """A template or preset as the page and the API show it. `built_in` (N3) is kept, and true, for presets."""
+    # What a content hub knows it by (services/hub.py) is kept in the document but isn't part of the template.
+    doc = {k: v for k, v in t.doc.items() if k != "hub"}
     return {"id": t.id, "revision": t.revision, "is_default": t.is_default, "built_in": built_in,
-            "preset": built_in, "template": t.doc}
+            "preset": built_in, "template": doc, **({"hub": t.doc["hub"]} if t.doc.get("hub") else {})}
 
 
 def _built_in_template(is_default: bool):
@@ -1505,6 +1507,10 @@ async def save_portrait_template(project_id: str, template_id: Optional[str], do
         if len(await _db_raw(lambda: _store().templates(project_id))) >= pt.MAX_PER_PROJECT:
             raise ValueError(f"a project keeps at most {pt.MAX_PER_PROJECT} portrait templates")
         template_id = uuid.uuid4().hex
+    else:
+        kept = (await _db_raw(lambda: _store().template(project_id, template_id))).doc.get("hub")
+        if kept:                                # an edit keeps the id it is published under (content hub D-31)
+            clean["hub"] = kept
     await _db_raw(lambda: _store().ensure_project(project_id))
     return _template_view(await _db_raw(lambda: _store().put_template(project_id, template_id, clean, revision)))
 
@@ -1552,6 +1558,45 @@ async def import_portrait_templates(project_id: str, text, presets: bool = False
         v = await (save_portrait_preset(None, d, None) if presets else save_portrait_template(project_id, None, d, None))
         made.append({"id": v["id"], "name": v["template"]["name"]})
     return {"imported": made, "notes": notes}
+
+
+# --- content hubs (jp-parent spec-content-hub.md S-6; services/hub.py) --------------------------
+async def _drawn_with(project_id: str, doc: dict) -> str:
+    """What portraits in this style will be drawn with, when its own model isn't installed; "" when it is, or when
+    ComfyUI can't say."""
+    from services.comfy import ComfyError, NotInstalled, graphs
+    client = comfy_client()
+
+    async def missing(profile) -> str:
+        known = {kind: await client.installed(kind) for kind in graphs.needs(profile)}
+        try:
+            await client.check(graphs.needs(profile, known))
+        except NotInstalled as exc:
+            return exc.name
+        return ""
+    try:
+        gone = await missing(doc["model"])
+        if not gone:
+            return ""
+        if doc.get("fallback"):
+            fb = (await portrait_template(project_id, doc["fallback"]))["template"]
+            if not await missing(fb["model"]):
+                return f"{gone} isn't installed, so it will be drawn with {fb['name']}"
+        return f"{gone} isn't installed, and it has nothing to draw with instead until it is"
+    except (ComfyError, NotFound):
+        return ""
+
+
+async def hub_add(project_id: str, styles: list, characters: list, dry_run: bool = False, tags: tuple = ()) -> dict:
+    """Picked styles and characters from a content hub, made the project's own (services.hub.add)."""
+    from services import hub
+    out = await _db_raw(lambda: hub.add(_store(), hub.hub(), project_id, styles, characters, dry_run, tags, _unclash))
+    for s in out["styles"]:
+        if s["how"] == "added" and s["template_id"]:
+            said = await _drawn_with(project_id, (await portrait_template(project_id, s["template_id"]))["template"])
+            if said:
+                out["notes"].append(f"{s['added_as']}: {said}")
+    return out
 
 
 async def delete_portrait_template(project_id: str, template_id: str) -> None:

@@ -966,6 +966,8 @@ class TemplateOut(BaseModel):
     preset: bool = Field(False, description="From the app-wide preset library: a project may make it its "
                                            "default or copy it; only an admin changes it")
     template: Dict[str, Any] = Field(..., description="`openapi/portrait_template.v1.schema.json`")
+    hub: Optional[Dict[str, Any]] = Field(None, description="The content hub item it was added from, and the one it is "
+                                                            "`published` as")
 
 
 class Templates(BaseModel):
@@ -996,6 +998,18 @@ def _template_errors():
             raise Problem("invalid-request", str(exc), field=exc.field) from None
 
 
+@contextlib.contextmanager
+def _hub_errors():
+    from bifrost.hub import HubError
+    with _template_errors():
+        try:
+            yield
+        except HubError as exc:
+            code = {"not-found": "not-found", "already-there": "conflict", "unavailable": "unavailable"}.get(
+                exc.code, "invalid-request")
+            raise Problem(code, exc.detail, reason=exc.code) from None
+
+
 # ---- the portrait preset library (PRESETS_PLAN.md S-4, D-1, D-7): app-wide, admins change it --------------
 PRESET_ROUTES: Dict[tuple, str] = {}           # (method, path) -> "read" or "admin", for the walk test
 
@@ -1020,7 +1034,8 @@ async def an_admin(request: Request, given: Optional[HTTPAuthorizationCredential
     except Exception:  # noqa: BLE001 - jp-auth down: not shown as an admin
         raise Problem("unavailable", "the sign-in service can't say who you are right now") from None
     if not account.is_admin:
-        raise Problem("forbidden", "only an admin changes portrait presets")
+        raise Problem("forbidden", "only an admin publishes to this hub" if request.url.path.startswith("/api/v1/hub/")
+                      else "only an admin changes portrait presets")
     return claims
 
 
@@ -1190,6 +1205,108 @@ async def import_portrait_templates(request: Request, me: Who = Depends(who)) ->
             raise                                   # _template_errors names its field
         except ValueError as exc:
             raise Problem("invalid-request", str(exc)) from None
+
+
+# ---- content hubs (jp-parent spec-content-hub.md S-6) --------------------------------------------------
+HUB_ROUTES: Dict[tuple, str] = {("GET", "/api/v1/hub/items"): "read", ("POST", "/api/v1/hub/items"): "admin"}
+_ITEM_FILE = {"application/zip": {"schema": {"type": "string", "format": "binary"}}}
+
+
+class HubItems(BaseModel):
+    items: List[Dict[str, Any]] = Field(..., description="Each item's manifest, with its `source`")
+    problems: List[Dict[str, str]] = Field(..., description="`source`, `detail`: hubs or files that can't be read now")
+
+
+class HubPick(BaseModel):
+    id: str
+    version: Optional[int] = Field(None, description="The newest, if left out")
+    source: Optional[str] = Field(None, description="The first hub that has it, if left out")
+    name_taken: Literal["keep", "beside", "replace"] = Field(
+        "keep", description="When it is here already, by hub id or (a character) by name: keep what is here, add it "
+                            "beside, or replace it (a character, whose id stays)")
+
+
+class HubAdd(BaseModel):
+    styles: List[HubPick] = []
+    characters: List[HubPick] = []
+    dry_run: bool = Field(False, description="Say what would be added, and save nothing")
+
+
+class HubAdded(BaseModel):
+    dry_run: bool
+    styles: List[Dict[str, Any]] = Field(..., description="The item, `how` (added, kept), `here`, `template_id`, `added_as`")
+    characters: List[Dict[str, Any]] = Field(..., description="The item, `how` (added, kept, replaced), `here`, `npc_id`, "
+                                                              "`added_as`")
+    notes: List[str] = Field(..., description="What to tell the person, e.g. what a style will be drawn with")
+
+
+class HubAbout(BaseModel):
+    """What its author says about an item."""
+    by: str = Field(..., description="A name they chose, never taken from an account")
+    basis: Literal["original", "fan work", "licensed"]
+    licence: str
+    rating: Literal["everyone", "teen", "mature"]
+    about: str = ""
+    notes: str = Field("", description="What changed in this version")
+
+
+@router.get("/hub/items", tags=["hub"], response_model=HubItems)
+async def list_hub_items(kind: str = Query("style,character", description="Comma-separated kinds"),
+                         _claims=Depends(signed_in)) -> dict:
+    """What the content hubs this server reads hold, the newest version of each item. Any signed-in caller."""
+    from services import hub
+    kinds = [k for k in (x.strip() for x in kind.split(",")) if k]
+    with _hub_errors():
+        return await asyncio.to_thread(lambda: hub.listing(hub.hub(), kinds))
+
+
+@router.post("/hub/items", tags=["hub"], status_code=201,
+             openapi_extra={"requestBody": {"required": True, "content": _ITEM_FILE}})
+async def publish_hub_item(request: Request, _claims=Depends(an_admin)) -> dict:
+    """Put an item's file in this machine's hub: a style's from here, or a setting's, era's or character's from
+    narrative_engine. A version that is there already is a 409, never replaced. Admins only."""
+    from bifrost.hub.item import MAX_ITEM
+
+    from services import hub
+    data = await _capped_body(request, MAX_ITEM, "that file is too large for a hub item")
+    with _hub_errors():
+        return await asyncio.to_thread(lambda: hub.publish(hub.hub(), data))
+
+
+_, p = _rule("POST", "/hub/add", "write", "import")
+
+
+@router.post(p, tags=["hub"], response_model=HubAdded)
+async def add_from_hub(body: HubAdd, me: Who = Depends(who)) -> dict:
+    """Portrait styles and characters from a hub, made the project's own: all of what was picked, or nothing. A style
+    never becomes the default. Settings and eras are narrative_engine's to add."""
+    import main
+    with _hub_errors():
+        return await main.hub_add(me.project_id, [x.model_dump() for x in body.styles],
+                                  [x.model_dump() for x in body.characters], body.dry_run, me.tags)
+
+
+_, p = _rule("POST", "/portrait-templates/{template_id}/hub-item", "write", "write")
+
+
+@router.post(p, tags=["hub"], response_class=Response, responses={200: {
+    "content": _ITEM_FILE, "description": "a `jp_hub_item` file; with `preview`, JSON"}})
+async def portrait_template_hub_item(template_id: str, body: HubAbout, preview: bool = False,
+                                     me: Who = Depends(who)):
+    """One of the project's own styles as a content hub item: its next version. It goes nowhere from here. `preview`:
+    every text that would go out, and nothing is saved."""
+    import main
+    from services import hub
+    if main._is_preset_id(template_id):
+        raise Problem("invalid-request", "a preset comes with npc_maker: copy it to make your own first")
+    with _hub_errors():
+        if preview:
+            return JSONResponse(await main._db_raw(
+                lambda: hub.preview(main._store(), me.project_id, template_id, body.model_dump())))
+        data, m = await main._db_raw(
+            lambda: hub.make_style(main._store(), me.project_id, template_id, body.model_dump()))
+    return Response(data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{m.id}-{m.version}.zip"'})
 
 
 class PromptAsk(BaseModel):
