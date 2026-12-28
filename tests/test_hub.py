@@ -19,7 +19,7 @@ from tests.fake_auth import signed_in
 from tests.test_api_v1 import _h, _problem, api, town  # noqa: F401 - fixtures
 from tests.test_portraits import _png
 
-ABOUT = {"by": "Someone", "basis": "original", "licence": "CC BY 4.0", "rating": "teen"}
+ABOUT = {"by": "Someone", "basis": "fan work", "rating": "teen"}
 TAM = "tam-00000001"
 
 
