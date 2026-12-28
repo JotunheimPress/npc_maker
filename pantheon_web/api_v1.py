@@ -1244,8 +1244,8 @@ class HubAbout(BaseModel):
     """What its author says about an item."""
     by: str = Field(..., description="A name they chose, never taken from an account")
     basis: Literal["original", "fan work", "licensed"]
-    licence: str
     rating: Literal["everyone", "teen", "mature"]
+    licence: str = Field("", description="In words, if they name one")
     about: str = ""
     notes: str = Field("", description="What changed in this version")
 

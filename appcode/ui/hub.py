@@ -81,7 +81,7 @@ class HubView:
                f'data-source="{esc(i["source"])}">{label}</button>' if self.data["can_write"] else "")
         return (
             f'<article class="pt-hub-item" data-item="{esc(i["id"])}"><div><b>{esc(i["name"])}</b> '
-            f'<small>version {int(i["version"])} · by {esc(i["by"])} · {esc(i["basis"])}, {esc(i["licence"])} · '
+            f'<small>version {int(i["version"])} · by {esc(i["by"])} · {esc(", ".join(x for x in (i["basis"], i["licence"]) if x))} · '
             f'{RATING.get(i["rating"], "")} · {esc(i["source"])}</small>'
             + (f'<p>{esc(i["about"])}</p>' if i["about"] else "")
             + (f'<p class="pt-dim">{note}</p>' if note else "") + f'</div>{add}</article>')
@@ -174,8 +174,8 @@ class HubView:
             + line("by", "By", "a name to show; it isn't taken from your account")
             + line("about", "About", "a sentence or two", 600)
             + f'<label class="pt-setting wide"><span><b>What it is</b></span><select data-hub="basis">{pick(BASIS)}'
-            '</select></label>' + line("licence", "Licence", "such as CC BY 4.0, or: for this household only")
-            + f'<label class="pt-setting wide"><span><b>Who it is for</b></span><select data-hub="rating">'
+            '</select></label>'
+            f'<label class="pt-setting wide"><span><b>Who it is for</b></span><select data-hub="rating">'
             f'{pick(RATING.items())}</select></label>' + line("notes", "What changed", "optional", 600)
             + '<div class="pt-tpl-btns"><button class="pt-btn primary" data-hub-act="preview">See what goes out</button>'
             '<button class="pt-btn ghost" data-close="1">Cancel</button></div><div id="hub-out"></div>', self._on_publish)

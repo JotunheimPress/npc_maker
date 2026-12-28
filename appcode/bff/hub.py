@@ -78,7 +78,7 @@ class HubPage:
         try:
             return HubAbout(**about).model_dump()
         except (ValidationError, TypeError):
-            raise ValueError("say who made it, what it is based on, its licence and who it is for") from None
+            raise ValueError("say who made it, what it is based on and who it is for") from None
 
     async def preview(self, project_id: str, template_id: str, about: dict) -> dict:
         """Every text that would go out. Saves nothing."""

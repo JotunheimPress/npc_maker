@@ -281,7 +281,7 @@ def style_item(t: Template, said: Dict[str, Any]) -> tuple[Item, bytes]:
     if came:                                           # someone else's, or an older one: named, with an id of its own (D-6)
         notes = f"{notes}\nMade from {came}.".strip()
     item = Item(Manifest(kind="style", id=p.get("id") or mint(doc["name"]), version=p.get("version", 0) + 1,
-                         name=doc["name"], by=said["by"], basis=said["basis"], licence=said["licence"],
+                         name=doc["name"], by=said["by"], basis=said["basis"], licence=said.get("licence") or "",
                          rating=said["rating"], about=said.get("about") or "", notes=notes), pt.check(doc))
     return item, write(item)
 

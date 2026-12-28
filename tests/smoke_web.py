@@ -461,7 +461,6 @@ def hub_steps(page) -> None:
     page.wait_for_selector("h1:has-text('Hub')", timeout=20_000)
     page.click('[data-act="publish"]')
     page.fill('[data-hub="by"]', "Smoke")
-    page.fill('[data-hub="licence"]', "CC0")
     page.click('[data-hub-act="preview"]')
     page.wait_for_selector(".pt-hub-texts li:has-text('CC0')", timeout=15_000)
     name = page.locator('[data-hub="style"] option').first.inner_text()
