@@ -1,6 +1,6 @@
 # Original, established and AU characters
 
-Status: approved 2026-12-28 (owner)
+Status: approved 2026-12-28 (owner), done 2026-12-28
 
 Create with AI treats every character as new. Ask it for one from a book and it fills what it doesn't know with
 inventions that read like facts. The GM will be able to say what a character is based on: their own idea, an
@@ -143,7 +143,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   answer and no field left open. Read by hand: the model ignores "leave out what you don't know" and still invents facts
   about established characters. The patterns had caught one of seven such errors, so they were widened and the run scored again.
 
-### [ ] S-6: Whimsy's Create with AI offers the same choice
+### [x] S-6: Whimsy's Create with AI offers the same choice
 - Files, in JotunheimPress/whimsy (paths there), on its own branch once `feature/world-eras` has merged: `services/npc_client.py`,
   `appcode/bff/creator.py`, `appcode/ui/creator.py`, and their tests
 - Interfaces: uses S-2's `PUT …/interviews/{id}/basis` and S-3's `unchecked`.
@@ -152,6 +152,10 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Check: Whimsy's suite: the choices show for an `npc-` interview, and not for Whimsy's own or an older npc_maker's.
 - Needs: S-2, S-3, S-4
 - Ticket: #6
+- Done 2026-12-28 (JotunheimPress/whimsy#19, `963e776`): Whimsy's suite → 535 passed; the choice shows for an `npc-`
+  interview, and not for Whimsy's own or an older npc_maker's. In Chromium against a real npc_maker on throwaway data
+  and a fake model: it saves, survives a reload, can be changed until the character is generated, and the label shows in
+  the draft and the review.
 
 ## Likely failures
 
@@ -179,3 +183,5 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   and no book holds it. (Claude)
 - **D-16: the choice stays reachable after the questions begin,** through a "Based on" row at the top of the draft: D-7
   allows a change until the character is generated, and the page needed a way to make it. (Claude)
+- **D-17: Whimsy's form and draft row are in a module of their own, `appcode/ui/basis.py`,** with no browser imports,
+  so its suite can check when they show. (Claude)
