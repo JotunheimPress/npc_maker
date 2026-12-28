@@ -454,3 +454,20 @@ def test_the_user_s_own_unknown_stays_and_lists_lose_only_empty_items():
     assert creator.set_value(iv, kind.named("goals"), ["Join the navy", "Not specified in the text"], "source")
     assert iv.aspects["goals"].value == ["Join the navy"]
     assert not creator.set_value(iv, kind.named("tags"), ["unknown", "N/A"], "ai")
+
+
+@pytest.mark.parametrize("text, limit, want", [
+    ("He waits. He plans for hours, then acts.", 40, "He waits. He plans for hours, then acts."),   # at the limit
+    ("He waits for hours. Then he acts on instinct.", 30, "He waits for hours."),
+    ("He says \"no more.\" Then he leaves the hall.", 25, "He says \"no more.\""),
+    ("Yes. He plans for hours and then acts on instinct", 30, "Yes. He plans for hours and"),     # a stop too early
+    ("one long sentence, with no end in sight at all", 19, "one long sentence"),
+    ("Ends right here. More", 16, "Ends right here."),
+    ("It weighs 3.14159 stone", 14, "It weighs"),                                           # not a sentence's end
+    ("Unbreakableword", 8, "Unbreaka"),
+])
+def test_a_long_value_ends_at_a_sentence_or_a_word(text, limit, want):
+    assert creator.shorten(text, limit) == want
+    a = creator.Aspect(key="k", label="K", max_chars=limit)
+    assert creator.coerce(a, text) == want
+    assert creator.coerce(a.model_copy(update={"shape": "list"}), [text]) == [want]

@@ -201,13 +201,28 @@ def start(kind_name: str, title: str = "") -> Interview:
     return iv
 
 
+def shorten(text: str, limit: int) -> str:
+    """At most `limit` characters, ending at a sentence if one ends in the second half, else at a word."""
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    ends = [m.end() for m in re.finditer(r"[.!?][\"'”’)]*(?=\s|$)", cut) if m.end() > limit // 2]
+    if ends and (ends[-1] < limit or text[limit].isspace()):
+        return cut[:ends[-1]]
+    if len(ends) > 1:
+        return cut[:ends[-2]]
+    if text[limit].isspace():
+        return cut.rstrip()
+    return cut[:cut.rfind(" ")].rstrip(" ,;:-–—") if " " in cut else cut
+
+
 def coerce(aspect: Aspect, value: Any) -> Any:
     """A value in the aspect's shape, or None when it can't be one. The model's JSON is
     untrusted: text is trimmed and capped, lists are short strings, a choice must be listed."""
     def text(v) -> str:
         if isinstance(v, (dict, list)):
             v = json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else "; ".join(map(str, v))
-        return " ".join(str(v or "").split())[:aspect.max_chars]
+        return shorten(" ".join(str(v or "").split()), aspect.max_chars)
     if aspect.shape == "list":
         items = value if isinstance(value, list) else [x for x in re.split(r"\n|;", str(value or ""))]
         out = []

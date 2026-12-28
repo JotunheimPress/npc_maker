@@ -61,7 +61,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 
 ## Steps
 
-### [ ] S-1: a long answer from the AI ends at a sentence, not in the middle of a word
+### [x] S-1: a long answer from the AI ends at a sentence, not in the middle of a word
 - Files: `services/creator.py` (`coerce`), `tests/test_creator.py`
 - Interfaces: none change.
 - Values: over `max_chars`, cut after the last `.`, `!` or `?` in the second half of the allowed length; else at the
@@ -70,6 +70,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   sentence, one long word, and a value exactly at the limit.
 - Needs: nothing
 - Ticket: #1
+- Done 2026-12-28: `tests/test_creator.py` → 38 passed, 1 skipped; the whole suite fails only the two sign-in tests that fail on `master`.
 
 ### [ ] S-2: an interview knows what its character is based on
 - Files: `models/schema.py`, `services/creator.py`, `main.py`, `pantheon_web/api_v1.py`, `openapi/v1.json`,
