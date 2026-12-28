@@ -88,7 +88,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Ticket: #2
 - Done 2026-12-28: the whole suite → 528 passed; it fails only the two sign-in tests that fail on `master`.
 
-### [ ] S-3: the AI is told, and what it fills from memory is labelled
+### [x] S-3: the AI is told, and what it fills from memory is labelled
 - Files: `services/creator.py`, `services/creator_kinds.py`, `main.py` (`_interview_view`), `tests/test_creator.py`
 - Interfaces: `creator.basis_text(iv) -> str`, put before "Settled so far" by `question_prompt` and `decide_prompt`
   only. The interview view and each review row gain `unchecked: bool`.
@@ -104,6 +104,8 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   a required field the model leaves out gets its second try and is then left open, as today.
 - Needs: S-2, and `feature/character-designer-prompt` merged
 - Ticket: #3
+- Done 2026-12-28: the whole suite → 534 passed; it fails only the two sign-in tests that fail on `master`. An
+  original character's prompts were compared with `master`'s for every field: identical.
 
 ### [ ] S-4: the page asks what they are based on, and shows the label
 - Files: `appcode/ui/creator.py`, `appcode/bff/creator.py`, its styles, `tests/test_bff_signatures.py`,
@@ -165,3 +167,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 
 - **D-14: an unknown basis, or a text that is too long, is a 400,** not the 422 S-2 names: this API answers every
   invalid request that way. (Claude)
+- **D-15: the work, the moment and what is different are all fenced as information,** and the instructions after the
+  fence refer to them, instead of S-3's sentences with the user's words inside. "Leave it out if you don't know it" is
+  only in the deciding prompt, and says that speech and greetings are still the AI's to write: a first line is required
+  and no book holds it. (Claude)

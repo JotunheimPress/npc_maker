@@ -612,6 +612,7 @@ def _save(w: Where, iv, touch: bool = True):
 def _interview_view(iv) -> dict:
     kind = creator.KINDS.get(iv.kind)
     return {**iv.model_dump(exclude={"result"}),
+            "aspects": {k: {**st.model_dump(), "unchecked": creator.unchecked(iv, st)} for k, st in iv.aspects.items()},
             "kind_label": kind.label if kind else iv.kind,
             "aspect_list": [a.model_dump() for a in (kind.aspects if kind else [])],
             "review": creator.review(iv) if iv.status in ("generated", "imported") and kind else None,

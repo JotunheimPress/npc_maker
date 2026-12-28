@@ -151,7 +151,7 @@ def test_the_basis_changes_until_the_character_is_generated(api, town, model):
     altered = {"basis": "altered", "work": "The Chronicles of Amber", "changes": "Her brother never fell."}
     out = api.put(f"{url}/{iid}/basis", headers=_h(t), json=altered).json()
     assert {k: out[k] for k in altered} == altered
-    assert out["aspects"]["name"] == {"status": "yours", "value": ANSWERED["name"], "note": ""}   # settled stays
+    assert out["aspects"]["name"] == {"status": "yours", "value": ANSWERED["name"], "note": "", "unchecked": False}   # settled stays
     _problem(api.put(f"{url}/{iid}/basis", headers=_h(t), json={"basis": "altered"}), 400, "invalid-request")
     for who in ("tester", "viewer"):
         _problem(api.put(f"{url}/{iid}/basis", headers=_h(town["tokens"][who]), json=altered), 403, "forbidden")
