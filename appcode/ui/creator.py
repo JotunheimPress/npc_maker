@@ -28,6 +28,9 @@ from ui.common import Listeners, ago, attr, by_id, closest, download_json, esc, 
 STATUS = {"yours": ("yours", "Your answer"), "ai": ("AI", "The AI decided this"),
           "source": ("sources", "Taken from your documents"), "skipped": ("skipped", "Left out"),
           "open": ("", "Not settled yet")}
+UNCHECKED = ("AI, not checked", "AI-generated from model knowledge. Not independently verified against source material.")
+BASES = {"original": "My own character", "established": "From a book, film or game", "altered": "Alternate version"}
+BASIS_TEXTS = ("work", "moment", "changes")
 ACCEPT = ".txt,.md,.markdown,.json,.html,.htm,.docx,.pdf"
 
 
@@ -56,6 +59,8 @@ class CreatorView:
         self.cast: dict | None = None          # a document's people, waiting to be picked (N3 S-5)
         self.cast_reading = ""                 # the document being read for people
         self.cast_jobs: dict = {}              # job id -> {state, progress, error}
+        self.basis: dict | None = None         # what it is based on, as chosen here and not saved yet
+        self.basing = False                    # the choice opened again, after the questions began
         self.listeners = Listeners()
 
     # --- mount -----------------------------------------------------------------
@@ -305,9 +310,10 @@ class CreatorView:
             counts = {}
             for a in rv.get("aspects") or []:
                 k = a["status"] if a["status"] != "open" or a["required"] else "not asked"
+                k = "unchecked" if a.get("unchecked") else k
                 counts[k] = counts.get(k, 0) + 1
             words = {"yours": "yours", "ai": "by the AI", "source": "from your documents", "skipped": "skipped",
-                     "open": "still open", "not asked": "optional, not asked"}
+                     "unchecked": "by the AI, not checked", "open": "still open", "not asked": "optional, not asked"}
             said = " · ".join(f"{n} {words[k]}" for k, n in counts.items() if n)
             warn = "".join(f"<li>{esc(w)}</li>" for w in rep.get("warnings") or [])
             bar.innerHTML = (
@@ -332,19 +338,106 @@ class CreatorView:
             + '<button class="pt-rpbtn" data-generate="1" title="Stop asking: the AI fills whatever is still open '
               '(marked), then you review it."><i class="mdi mdi-creation"></i>Generate now</button></div>')
         bar.innerHTML = (
-            tools + (f'<div class="pt-sugs">{chips}</div>' if chips else "")
+            (self._basis_form(began) if not began or self.basing else "")
+            + tools + (f'<div class="pt-sugs">{chips}</div>' if chips else "")
             + '<div class="pt-inrow"><textarea id="cr-input" rows="1" placeholder="'
             + ("Your answer…" if began else "Add documents first, or start the questions") + '" aria-label="Your answer"></textarea>'
             '<button class="pt-send" id="cr-send" title="Send"><i class="mdi mdi-send"></i></button></div>')
         inp = by_id("cr-input")
         self.listeners.on(inp, "keydown", self._on_key)
 
+    # --- what they are based on (CHARACTER_BASIS_PLAN.md S-4) --------------------
+    def _based(self) -> dict:
+        """The choice as it stands here: what is not saved yet, else the interview's."""
+        return self.basis or {k: self.data.get(k) or "" for k in ("basis", *BASIS_TEXTS)}
+
+    def _basis_form(self, began: bool) -> str:
+        b = self._based()
+        now = b["basis"] or "original"
+        choices = "".join(
+            f'<label><input type="radio" name="cr-basis" value="{k}"{" checked" if k == now else ""}>'
+            f'<span>{esc(label)}</span></label>' for k, label in BASES.items())
+        fields = ""
+        if now != "original":
+            def field(key, label, hint, limit):
+                return (f'<label class="pt-field"><span>{label}</span><input type="text" id="cr-b-{key}" data-bf="{key}" '
+                        f'maxlength="{limit}" value="{esc(b[key])}" placeholder="{hint}"></label>')
+            fields = ('<div class="pt-basis-fields">'
+                      + field("work", "Which one?", "The Chronicles of Amber", 200)
+                      + field("moment", "When in the story? (optional)", "Just after Patternfall", 200)
+                      + ('<label class="pt-field"><span>What’s different? (optional)</span><textarea id="cr-b-changes" '
+                         'data-bf="changes" rows="2" maxlength="1000" placeholder="Her brother never fell">'
+                         f'{esc(b["changes"])}</textarea></label>' if now == "altered" else "")
+                      + '</div><p class="pt-dim">The AI often gets details wrong from memory. Adding a document about '
+                        'them helps.</p>')
+        return ('<fieldset class="pt-radio pt-basis" id="cr-basis"><legend>What are they based on?</legend>'
+                f'<div class="pt-basis-pick">{choices}</div>{fields}'
+                + ('<button class="pt-rpbtn" data-basis-done="1"><i class="mdi mdi-check"></i>Done</button>' if began else "")
+                + '</fieldset>')
+
+    def _basis_row(self) -> str:
+        iv = self.data
+        now = iv.get("basis") or "original"
+        said = BASES.get(now, "") + ("" if now == "original" else ": " + ". ".join(
+            iv[k] for k in BASIS_TEXTS if iv.get(k) and (k != "changes" or now == "altered")))
+        inside = f'<span class="pt-asp-head"><b>Based on</b></span><span class="pt-asp-val">{esc(said)}</span>'
+        if iv.get("status") in ("generated", "imported"):
+            return f'<div class="pt-asp still">{inside}</div>'
+        return f'<button class="pt-asp" data-basis-edit="1" title="Click to change">{inside}</button>'
+
+    def _read_basis(self) -> dict:
+        """The form's values, or what was there when a field isn't shown."""
+        b = dict(self._based())
+        for key in BASIS_TEXTS:
+            el = by_id(f"cr-b-{key}")
+            if el:
+                b[key] = str(el.value or "").strip()
+        return b
+
+    async def _save_basis(self, quiet: bool = False) -> bool:
+        """Save the choice if it changed. False when it can't be: no work named, or refused."""
+        if by_id("cr-basis"):
+            self.basis = self._read_basis()
+        b = self.basis
+        if b is None or all((self.data.get(k) or "") == v for k, v in b.items()):
+            self.basis = None
+            return True
+        if b["basis"] != "original" and not b["work"]:
+            if not quiet:
+                toast("Say which book, film or game they come from.", "info")
+                if by_id("cr-b-work"):
+                    by_id("cr-b-work").focus()
+            return False
+        r = await Creator().basis(self.app.project_id, self.iid, b["basis"], b["work"], b["moment"], b["changes"])
+        if self.root is None or failed(r, "save what they are based on"):
+            return False
+        if self.basis == b:
+            self.basis = None
+        self.data = {**self.data, **{k: r["data"][k] for k in ("basis", *BASIS_TEXTS, "aspects")}}
+        self._render_draft()
+        return True
+
+    async def _basis_then(self, step) -> None:
+        """A step that uses the basis: saved first, so the AI is told."""
+        if self.busy or not await self._save_basis():
+            return
+        self.basing = False
+        step()
+
+    async def _basis_done(self) -> None:
+        if await self._save_basis():
+            self.basing = False
+            self._render_bar()
+
+    def _begin(self) -> None:
+        self.task = spawn(self._run(Creator().begin(self.app.project_id, self.iid), "Thinking of a question"), "begin")
+
     def _render_draft(self) -> None:
         iv = self.data
-        rows = []
+        rows = [self._basis_row()]
         for a in iv.get("aspect_list") or []:
             st = (iv.get("aspects") or {}).get(a["key"]) or {"status": "open"}
-            tag, why = STATUS.get(st["status"], ("", ""))
+            tag, why = UNCHECKED if st.get("unchecked") else STATUS.get(st["status"], ("", ""))
             v = st.get("value")
             shown = "; ".join(v) if isinstance(v, list) else (v or "")
             rows.append(
@@ -547,6 +640,12 @@ class CreatorView:
         if attr(el, "id") == "cr-file" and el.files.length:
             self._read_files(el.files)
             el.value = ""
+        elif attr(el, "name") == "cr-basis":
+            self.basis = {**self._read_basis(), "basis": str(el.value)}
+            self._render_bar()
+            spawn(self._save_basis(quiet=True), "save what they are based on")
+        elif attr(el, "data-bf"):
+            spawn(self._save_basis(quiet=True), "save what they are based on")
         elif attr(el, "id") == "cr-cast-file" and el.files.length:
             self._cast_file(el.files.item(0))
             el.value = ""
@@ -567,11 +666,18 @@ class CreatorView:
         if closest(ev, "#cr-send"):
             self._send()
         elif closest(ev, "[data-begin]"):
-            self.task = spawn(self._run(Creator().begin(self.app.project_id, self.iid), "Thinking of a question"), "begin")
+            spawn(self._basis_then(self._begin), "begin")
+        elif closest(ev, "[data-basis-edit]"):
+            if not self.busy:
+                self.basing = True
+                self._render_bar()
+                by_id("cr-side").classList.remove("open")
+        elif closest(ev, "[data-basis-done]"):
+            spawn(self._basis_done(), "save what they are based on")
         elif closest(ev, "[data-skip]"):
             self._say("", "skip")
         elif closest(ev, "[data-generate]"):
-            self._say("", "generate")
+            spawn(self._basis_then(lambda: self._say("", "generate")), "generate")
         elif closest(ev, "[data-import]"):
             spawn(self._import(), "import")
         elif closest(ev, "[data-download]"):

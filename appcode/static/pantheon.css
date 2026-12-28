@@ -755,6 +755,17 @@ html, body { background: var(--bg); color: var(--txt); overflow: clip; height: 1
 .pt-asp { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 9px 10px; margin: 0 0 6px;
   border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--txt); font: inherit; cursor: pointer; }
 .pt-asp:hover { border-color: var(--accLine); }
+.pt-asp.still { box-sizing: border-box; cursor: default; border-color: var(--line); }
+.pt-basis { margin: 0 0 8px; min-width: 0; max-height: 55vh; overflow-y: auto; background: var(--bg2); }
+.pt-basis-pick { display: flex; flex-wrap: wrap; gap: 2px 18px; }
+.pt-basis .pt-basis-pick label { display: flex; align-items: center; color: var(--txt); }
+.pt-basis .pt-basis-pick input { margin-top: 0; }
+.pt-basis-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px 12px; margin-top: 8px; }
+.pt-basis .pt-field { flex-direction: column; align-items: stretch; gap: 4px; padding: 0; cursor: auto; }
+.pt-basis .pt-field input { margin: 0; }
+.pt-basis .pt-field:has(textarea) { grid-column: 1 / -1; }
+.pt-basis > .pt-dim { margin: 8px 0 0; }
+.pt-basis > .pt-rpbtn { margin-top: 8px; }
 .pt-asp.open { border-style: dashed; }
 .pt-asp-head { font-size: 13px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .pt-asp-head small { color: var(--mut); font-size: 11px; }

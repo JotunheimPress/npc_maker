@@ -107,7 +107,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
 - Done 2026-12-28: the whole suite → 534 passed; it fails only the two sign-in tests that fail on `master`. An
   original character's prompts were compared with `master`'s for every field: identical.
 
-### [ ] S-4: the page asks what they are based on, and shows the label
+### [x] S-4: the page asks what they are based on, and shows the label
 - Files: `appcode/ui/creator.py`, `appcode/bff/creator.py`, its styles, `tests/test_bff_signatures.py`,
   `tests/smoke_web.py`
 - Interfaces: `Creator.basis(project_id, iid, basis, work, moment, changes)`
@@ -120,6 +120,9 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   each choice saves and survives a reload, and the label shows in the draft panel and the review.
 - Needs: S-2, S-3
 - Ticket: #4
+- Done 2026-12-28: the whole suite as in S-3; in Chromium at 1280 and 390 px on throwaway data and a fake model: each
+  choice saves and survives a reload, nothing starts without the work's name, and the label shows in the draft and the
+  review; no page errors. Of `tests/smoke_web.py`, only `creator_steps` was run.
 
 ### [ ] S-5: a prompt change can be compared before it is merged
 - Files: `eval/characters.py`, `eval/characters.json`, `eval/README.md`, `tests/test_eval_characters.py` (all new),
@@ -171,3 +174,5 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   fence refer to them, instead of S-3's sentences with the user's words inside. "Leave it out if you don't know it" is
   only in the deciding prompt, and says that speech and greetings are still the AI's to write: a first line is required
   and no book holds it. (Claude)
+- **D-16: the choice stays reachable after the questions begin,** through a "Based on" row at the top of the draft: D-7
+  allows a change until the character is generated, and the page needed a way to make it. (Claude)
