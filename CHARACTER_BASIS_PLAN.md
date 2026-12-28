@@ -124,7 +124,7 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   choice saves and survives a reload, nothing starts without the work's name, and the label shows in the draft and the
   review; no page errors. Of `tests/smoke_web.py`, only `creator_steps` was run.
 
-### [ ] S-5: a prompt change can be compared before it is merged
+### [x] S-5: a prompt change can be compared before it is merged
 - Files: `eval/characters.py`, `eval/characters.json`, `eval/README.md`, `tests/test_eval_characters.py` (all new),
   `.gitignore` (`eval/results/`)
 - Interfaces: `python eval/characters.py --repo <checkout> --out <file> --runs N [--extra <file>]`, then
@@ -139,6 +139,9 @@ From the owner's request of 2026-12-28 and the two briefs they gave with it. The
   an hour of the model's time (about 95 s a character, measured 2026-12-28): **ask before running it**.
 - Needs: S-3 for the bases
 - Ticket: #5
+- Done 2026-12-28: tests/test_eval_characters.py → 4 passed; one real run of all of them, 84 to 97 s each, no unreadable
+  answer and no field left open. Read by hand: the model ignores "leave out what you don't know" and still invents facts
+  about established characters. The patterns had caught one of seven such errors, so they were widened and the run scored again.
 
 ### [ ] S-6: Whimsy's Create with AI offers the same choice
 - Files, in JotunheimPress/whimsy (paths there), on its own branch once `feature/world-eras` has merged: `services/npc_client.py`,
