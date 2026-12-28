@@ -82,8 +82,9 @@ class Studio:
         data["revision"] = revision
         return {"ok": True, "card": data, "is_new": not card_id}
 
-    async def portrait_prompt(self, project_id: str, fields: dict, look: dict | None = None) -> dict:
-        """The portrait prompt the form as it stands would give, in the project's default style (N3 S-2).
+    async def portrait_prompt(self, project_id: str, fields: dict, look: dict | None = None,
+                              template_id: str = "") -> dict:
+        """The portrait prompt the form as it stands would give, in that style, or the project's default (N3 S-2).
         Nothing is saved."""
         import main
         from fastapi import HTTPException
@@ -98,7 +99,7 @@ class Studio:
             f = {k: str((fields or {}).get(k) or "") for k in
                  ("name", "pronouns", "creator_notes", "appearance", "personality")}
             card = CharacterCard(**f, extensions={"whimsy": {"look": clean_look(look)}})
-            return {"ok": True, **await main.portrait_prompt(project_id, card)}
+            return {"ok": True, **await main.portrait_prompt(project_id, card, template_id or None)}
         except HTTPException as exc:
             return _err(exc)
         except Exception:  # noqa: BLE001 - the preview is a nicety; say so plainly

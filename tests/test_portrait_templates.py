@@ -187,3 +187,17 @@ def test_generate_queues_behind_a_running_job(town):
     assert queued["ok"] and queued["state"] == "queued" and queued["ahead"] == 1, queued
     assert queued["title"] == "Portraits of Mara Vell (1)" and queued["link"] == f"#/create/{mara}"
     assert again["id"] == queued["id"] and cast.state == "done"
+
+
+def test_the_style_picker_starts_on_the_default_and_lists_the_rest():
+    from appcode.ui.style_pick import still_there, style_name, style_options
+    listed = {"default": "p1", "templates": [
+        {"id": "p1", "preset": True, "template": {"name": "Oil"}}, {"id": "p2", "preset": True, "template": {"name": "Ink"}},
+        {"id": "own", "preset": False, "template": {"name": "Trumps <b>"}}]}
+    html = style_options(listed, "own")
+    assert html.startswith('<option value="">Oil (the default)</option><optgroup label="This project">')
+    assert '<option value="own" selected>Trumps &lt;b&gt;</option>' in html and html.count("<option") == 3
+    assert html.index("This project") < html.index("Presets") < html.index("Ink")
+    assert style_options({}) == '<option value="">The project&#x27;s default</option>'     # not read yet, or npc_maker is down
+    assert [still_there(listed, x) for x in ("own", "gone", "p1", "")] == ["own", "", "", ""]
+    assert [style_name(listed, x) for x in ("p2", "gone", "draft")] == ["Ink", "", "A style being tried"]

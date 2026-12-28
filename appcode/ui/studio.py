@@ -29,6 +29,7 @@ from bff.portraits import Portraits
 from bff.studio import Studio
 from ui.common import (Listeners, ago, attr, avatar_html, by_id, closest, csrf_token, esc, failed, lore_row,
                        md, person_row, portrait_url, read_lore, read_people, spawn, toast)
+from ui.style_pick import still_there, style_name, style_options
 from ui.tasks import waiting
 
 PORTRAIT_MAX = 8 * 1024 * 1024      # services/portraits.py MAX_BYTES (N1_PLAN.md S-6)
@@ -73,6 +74,8 @@ class StudioView:
         self.data: dict = {}
         self.lore: list = []                  # original entry dicts (unknown fields survive)
         self.portrait = ""                    # a newly picked image (data URL), not yet saved
+        self.styles: dict = {}                # the project's portrait styles, once read
+        self.style_id = ""                    # the one to draw in; "" is the project's default
         self.candidates: list = []            # generated portraits waiting for approval (N3 S-4)
         self.job_id = ""                      # the portrait job being followed
         self.draw_request = ""                # its request_id, so a double click is one job
@@ -157,8 +160,10 @@ class StudioView:
             self.listeners.on(by_id("st-import"), "change", lambda _e: spawn(self._import(), "import"))
         self._render_preview()
         self._counts()
+        self._show_styles()
         if not new:
             spawn(self.load_candidates(), "portrait candidates")
+            spawn(self.load_styles(), "portrait styles")
 
     # Small field builders. Every value is escaped; data-f names the card field.
     @staticmethod
@@ -261,7 +266,7 @@ class StudioView:
                    + "".join(f'<label class="pt-field"><span>{label}</span><input type="text" data-look="{k}" '
                              f'value="{esc(look.get(k) or "")}" placeholder="{esc(ph)}" maxlength="200"></label>'
                              for k, label, ph in LOOKS)
-                   + '</div><p class="pt-dim">Clothing and setting left empty come from the project\'s portrait style. '
+                   + '</div><p class="pt-dim">Clothing and setting left empty come from the portrait style. '
                    'The description, lore and secrets never go into a portrait.</p>'
                    '<button class="pt-btn small" data-act="prompt-preview"><i class="mdi mdi-text-search"></i>'
                    'Show the portrait prompt</button>'
@@ -492,6 +497,8 @@ class StudioView:
         if t.id == "st-prompt":
             self.prompt_edited = True               # the GM's words, kept with the pictures, not the card
             return
+        if t.id in ("st-gen-count", "st-gen-style"):          # how to draw: not part of the NPC
+            return
         f = attr(t, "data-f")
         self._mark_dirty()
         if f in ("description", "personality"):
@@ -507,11 +514,39 @@ class StudioView:
         opts = "".join(f'<option value="{n}"{" selected" if n == 2 else ""}>{n}</option>' for n in range(1, 5))
         return ('<div class="pt-gen"><label class="pt-gen-count">Pictures <select id="st-gen-count">'
                 f'{opts}</select></label>'
+                '<label class="pt-gen-count pt-gen-style">Style <select id="st-gen-style">'
+                f'{style_options({})}</select></label>'
                 '<button class="pt-btn small primary" data-act="draw"><i class="mdi mdi-image-auto-adjust"></i>'
                 'Generate portraits</button>'
                 '<span class="pt-dim" id="st-gen-status"></span>'
                 '<button class="pt-btn small ghost" data-act="draw-cancel" hidden>Cancel</button></div>'
                 '<div class="pt-cands" id="st-cands"></div>')
+
+    # --- the style to draw in --------------------------------------------------------------
+    async def load_styles(self) -> None:
+        r = await Portraits().templates(self.app.project_id)
+        if self.root is None or not r.get("ok"):              # the picker keeps the default, which still draws
+            return
+        self.styles = r
+        self.style_id = still_there(r, self.style_id)
+        self._show_styles()
+        self._render_candidates()                              # they say which style they were drawn in
+
+    def _show_styles(self) -> None:
+        box = by_id("st-gen-style")
+        if box is not None:
+            box.innerHTML = style_options(self.styles, self.style_id)
+            box.value = self.style_id
+
+    def _pick_style(self, value: str) -> None:
+        self.style_id = value
+        box = by_id("st-prompt")
+        if box is None or box.hidden:
+            return
+        if self.prompt_edited:
+            toast("Your own prompt is kept. Press Show the portrait prompt for this style's.", "info", 6000)
+        else:
+            spawn(self._prompt_preview(), "portrait prompt")
 
     async def load_candidates(self) -> None:
         if self.data.get("is_new") or self.root is None:
@@ -522,6 +557,10 @@ class StudioView:
         self.candidates = r["candidates"]
         self._render_candidates()
 
+    def _drawn_in(self, c: dict) -> str:
+        name = style_name(self.styles, c.get("template_id") or "")
+        return f'<span class="pt-cand-style" title="{esc(name)}">{esc(name)}</span>' if name else ""
+
     def _render_candidates(self) -> None:
         box = by_id("st-cands")
         if box is None:
@@ -531,7 +570,7 @@ class StudioView:
             f'<figure class="pt-cand{" on" if c.get("approved_at") else ""}" data-cand="{esc(c["id"])}">'
             f'<img src="/pmedia/p/{pid}/candidate/{js.encodeURIComponent(c["id"])}.png" alt="Candidate portrait" '
             f'loading="lazy" title="{esc(c["family"])} · seed {c["seed"]}">'
-            '<figcaption>'
+            + self._drawn_in(c) + '<figcaption>'
             + ('<span class="pt-dim"><i class="mdi mdi-check"></i>Approved</span>' if c.get("approved_at") else
                '<button class="pt-btn small primary" data-act="cand-approve">Approve</button>')
             + '<button class="pt-btn small ghost" data-act="cand-discard" title="Throw it away">'
@@ -558,7 +597,7 @@ class StudioView:
         prompt = str(box.value) if box is not None and not box.hidden and self.prompt_edited else ""
         count = int(by_id("st-gen-count").value or 2)
         self.draw_request = self.draw_request or f"{self.card_id}.{js.Date.now()}"
-        r = await Portraits().draw(self.app.project_id, self.card_id, count, prompt, "", self.draw_request)
+        r = await Portraits().draw(self.app.project_id, self.card_id, count, prompt, self.style_id, self.draw_request)
         if self.root is None:
             return
         if r.get("busy"):
@@ -614,8 +653,9 @@ class StudioView:
 
     async def _prompt_preview(self) -> None:
         data = self.collect()
-        r = await Studio().portrait_prompt(self.app.project_id, data["fields"], data["look"])
-        if self.root is None or failed(r, "show the portrait prompt"):
+        style = self.style_id
+        r = await Studio().portrait_prompt(self.app.project_id, data["fields"], data["look"], style)
+        if self.root is None or style != self.style_id or failed(r, "show the portrait prompt"):   # another was picked since
             return
         box = by_id("st-prompt")
         box.value = r["positive"]
@@ -644,6 +684,8 @@ class StudioView:
         t = ev.target
         if t.id == "st-portrait-file":
             self._pick_portrait(t)
+        elif t.id == "st-gen-style":
+            self._pick_style(str(t.value))
 
     def _pick_portrait(self, inp) -> None:
         if not inp.files.length:
