@@ -6,7 +6,7 @@ python-multipart>=0.0.6
 aiofiles>=23.0.0
 pillow>=10.0.0
 # The new page (PYTINCTURE_PLAN.md). wapyt is built in the Containerfile (not on PyPI).
-pytincture==1.0.0
+pytincture==1.2.1
 # Create with AI (#62): read PDF source documents. Pure Python, no system libraries.
 pypdf>=4.0
 # The cast store (N1_PLAN.md S-4): PostgreSQL through SQLAlchemy Core, schema by Alembic.
