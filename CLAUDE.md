@@ -34,6 +34,6 @@ command, or it acts on the parent.
 
 `services/hub.py` (jp-parent `docs/spec-content-hub.md` S-6; the file format is `bifrost.hub`): adds portrait styles and
 characters from the hubs in `HUB_SOURCES`, makes a style into an item, and is **the only service that writes to the Halo's
-folder** (`~/jotunheimPress/hub`, mounted at `/hub`; `POST /api/v1/hub/items`, admins only). An added style's origin is in
-its document's `hub`, which `main._template_view` shows beside the template, never in it. An added character's is in the
+folder** (`hub` beside the checkout, or `HUB_DIR`; mounted at `/hub`; `POST /api/v1/hub/items`, admins only). An added style's
+origin is in its document's `hub`, which `main._template_view` shows beside the template, never in it. An added character's is in the
 card's `extensions.hub`, which narrative_engine reads to connect secrets that waited for them.
